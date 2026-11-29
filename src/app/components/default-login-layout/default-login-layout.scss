@@ -1,0 +1,92 @@
+@import '../../../styles/variables.scss';
+
+main {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+
+    .main-section {
+        flex-grow: 1;
+        gap: 1rem;
+        background-color: $gray-background;
+
+        .main-image {
+            width: 28vw;
+        }
+    }
+
+    .form-section {
+        flex-grow: 0.3;
+        padding: 2rem;
+
+        .logo {
+            width: 280px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .btn-wrapper {
+            display: flex;
+            flex-direction: column;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 30px;
+
+            .divider {
+                gap: 20px;
+                width: 100%;
+                display: flex;
+                font-size: 14px;
+                align-items: center;
+                justify-content: center;
+                color: $gray-background;
+                font-weight: 500;
+                text-transform: uppercase;
+
+                div {
+                    flex-grow: 1;
+                    height: 2px;
+                    background-color: $gray-background;
+                }
+            }
+
+            button {
+                padding: 12px 24px;
+                width: 100%;
+                border-radius: 0.25rem;
+                font-size: 16px;
+                font-weight: 500;
+                border: none;
+                background-color: transparent;
+                cursor: pointer;
+
+                &.btn-primary {
+                    background-color: $primary-color;
+                    color: white;
+                    box-shadow: 0 6px 13px -3px rgba(0, 0, 0, 0.31);
+                }
+
+                &.btn-secondary {
+                    border: solid, 1px, $primary-color;
+                    color: $primary-color;
+                }
+            }
+        }
+    }
+}
