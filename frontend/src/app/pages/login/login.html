@@ -1,4 +1,11 @@
-<app-default-login-layout primaryBtnText="Entrar" secondaryBtnText="Criar conta" (submit)="submit()">
+<app-default-login-layout 
+    title="Entre com a sua conta!"
+    primaryBtnText="Entrar" 
+    secondaryBtnText="Criar conta" 
+    (submit)="submit()"
+    (navigate)="navigate()"
+    [disablePrimaryBtn]="!loginForm.valid"
+    >
     <form [formGroup]="loginForm">
         <app-primary-input
             type="email"

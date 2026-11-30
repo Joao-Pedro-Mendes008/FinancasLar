@@ -1,16 +1,22 @@
 <main>
     <section class="form-section">
         <img src="/images/Logo.png" alt="Logo" class="logo">
-        <h2> Entre com a sua conta </h2>
+        <h2> {{ title }} </h2>
         <ng-content></ng-content>
         <div class="btn-wrapper">
-            <button class="btn-primary" (click)="submit()"> {{primaryBtnText}} </button>
+            <button 
+                class="btn-primary" 
+                (click)="submit()"
+                [disabled]="disablePrimaryBtn"> 
+                
+                {{primaryBtnText}} 
+            </button>
             <div class="divider">
                 <div></div>
                 <span>ou</span>
                 <div></div>
             </div>
-            <button class="btn-secondary"> {{secondaryBtnText}} </button>
+            <button class="btn-secondary" (click)="navigate()"> {{secondaryBtnText}} </button>
         </div>
 
 
