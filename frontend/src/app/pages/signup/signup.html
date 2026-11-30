@@ -1,0 +1,46 @@
+<app-default-login-layout 
+    title="Crie a sua conta!"
+    primaryBtnText="Criar conta" 
+    secondaryBtnText="Entrar agora" 
+    (submit)="submit()"
+    (navigate)="navigate()"
+    [disablePrimaryBtn]="!signupForm.valid"
+    >
+    <form [formGroup]="signupForm">
+        <app-primary-input
+            type="text"
+            inputName="name"
+            formControlName="name"
+            label="Seu nome"
+            placeholder="ex. João da Silva">
+            <img src="/svg/user.svg" alt="ícone de usuario" class="input-icon">
+        </app-primary-input>
+        <app-primary-input
+            type="email"
+            inputName="email"
+            formControlName="email"
+            label="Email"
+            placeholder="ex. fulano@gmail.com">
+            <img src="/svg/mail-icon.svg" alt="ícone de email" class="input-icon">
+        </app-primary-input>
+        <app-primary-input
+            type="password"
+            inputName="passwordConfirm"
+            formControlName="passwordConfirm"
+            label="Senha"
+            placeholder="sua senha">
+            <img src="/svg/lock-icon.svg" alt="ícone de senha" class="input-icon">
+        </app-primary-input>
+        <app-primary-input
+            type="password"
+            inputName="password"
+            formControlName="password"
+            label="Confirmar senha"
+            placeholder="Confirme sua senha">
+            <img src="/svg/lock-icon.svg" alt="ícone de senha" class="input-icon">
+        </app-primary-input>
+        <span class="forgot-password">Esqueceu a senha?</span>
+
+    </form>
+
+</app-default-login-layout>
