@@ -3,7 +3,7 @@
     <div>
       <h1>Alertas de Ações</h1>
       <p class="subtitle">
-        Defina alvos de compra ou venda para ações da B3 e acompanhe a cotação atual.
+        Defina alvos de compra ou venda para ações da B3 e acompanhe o retrospecto detalhado.
       </p>
     </div>
   </div>
@@ -68,6 +68,204 @@
     </aside>
 
     <div class="workspace-main">
+      <div class="panel chart-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Mercado &amp; Retrospecto (30d)</h2>
+          </div>
+          <div class="ticker-tabs">
+            @for (acao of listaAcoesGrafico(); track acao.ticker) {
+              <button
+                type="button"
+                class="ticker-tab"
+                [class.active]="tickerGrafico() === acao.ticker"
+                (click)="selecionarTickerGrafico(acao.ticker)"
+              >
+                <span class="ticker-code">{{ acao.ticker }}</span>
+                @if (acao.disponivel && acao.precoAtual !== null) {
+                  <span class="tabular-nums">{{
+                    acao.precoAtual | currency: 'BRL' : 'symbol' : '1.2-2'
+                  }}</span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (serieGraficoDetalhado(); as serie) {
+          <div class="chart-detail-body">
+            <div class="stock-metrics-bar tabular-nums">
+              <div class="stock-id">
+                <strong class="ticker-code">{{ serie.cotacao.ticker }}</strong>
+                <span class="stock-name">{{ serie.cotacao.nome }}</span>
+              </div>
+
+              <div class="stock-stats">
+                <div class="stat-pill">
+                  <span>Atual</span>
+                  <strong>{{
+                    serie.cotacao.precoAtual | currency: 'BRL' : 'symbol' : '1.2-2'
+                  }}</strong>
+                </div>
+                @if (serie.cotacao.variacaoPercentual !== null) {
+                  <div class="stat-pill">
+                    <span>Dia</span>
+                    <strong
+                      [class.positive]="serie.cotacao.variacaoPercentual >= 0"
+                      [class.negative]="serie.cotacao.variacaoPercentual < 0"
+                    >
+                      {{ serie.cotacao.variacaoPercentual >= 0 ? '+' : '' }}{{
+                        serie.cotacao.variacaoPercentual | number: '1.2-2'
+                      }}%
+                    </strong>
+                  </div>
+                }
+                @if (serie.pontos.length > 0) {
+                  <div class="stat-pill">
+                    <span>30d</span>
+                    <strong
+                      [class.positive]="serie.variacaoPeriodo >= 0"
+                      [class.negative]="serie.variacaoPeriodo < 0"
+                    >
+                      {{ serie.variacaoPeriodo >= 0 ? '+' : '' }}{{
+                        serie.variacaoPeriodo | number: '1.2-2'
+                      }}%
+                    </strong>
+                  </div>
+                  <div class="stat-pill">
+                    <span>Mín</span>
+                    <strong>{{ serie.min | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+                  </div>
+                  <div class="stat-pill">
+                    <span>Média</span>
+                    <strong>{{ serie.media | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+                  </div>
+                  <div class="stat-pill">
+                    <span>Máx</span>
+                    <strong>{{ serie.max | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (serie.pontos.length > 0) {
+              <div class="chart-stage">
+                <svg
+                  viewBox="0 0 680 172"
+                  class="detail-svg"
+                  role="img"
+                  [attr.aria-label]="'Histórico de 30 dias de ' + serie.cotacao.ticker"
+                  (mousemove)="onGraficoMouseMove($event)"
+                  (mouseleave)="onGraficoMouseLeave()"
+                >
+                  @for (tick of serie.ticksY; track tick.y) {
+                    <line x1="56" [attr.y1]="tick.y" x2="666" [attr.y2]="tick.y" class="grid-line" />
+                    <text x="50" [attr.y]="tick.y + 3" text-anchor="end" class="axis-text tabular-nums">
+                      {{ tick.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                    </text>
+                  }
+
+                  @for (tick of serie.ticksX; track tick.x) {
+                    <text
+                      [attr.x]="tick.x"
+                      y="164"
+                      [attr.text-anchor]="tick.anchor"
+                      class="axis-text tabular-nums"
+                    >
+                      {{ tick.data | date: 'dd/MM' }}
+                    </text>
+                  }
+
+                  @if (serie.alvoY !== null) {
+                    <line
+                      x1="56"
+                      [attr.y1]="serie.alvoY"
+                      x2="666"
+                      [attr.y2]="serie.alvoY"
+                      class="target-line"
+                    />
+                    <text
+                      x="664"
+                      [attr.y]="serie.alvoY - 4"
+                      text-anchor="end"
+                      class="target-label tabular-nums"
+                    >
+                      Alvo: {{ serie.alvoPreco | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                    </text>
+                  }
+
+                  <path
+                    [attr.d]="serie.areaPath"
+                    class="chart-area"
+                    [class.area-down]="!serie.positivo"
+                  />
+                  <path
+                    [attr.d]="serie.linePath"
+                    class="chart-line"
+                    [class.line-down]="!serie.positivo"
+                  />
+
+                  @if (pontoHover(); as hover) {
+                    <line
+                      [attr.x1]="hover.x"
+                      y1="14"
+                      [attr.x2]="hover.x"
+                      y2="146"
+                      class="hover-crosshair"
+                    />
+                    <circle
+                      [attr.cx]="hover.x"
+                      [attr.cy]="hover.y"
+                      r="4.5"
+                      class="hover-dot"
+                      [class.dot-down]="!serie.positivo"
+                    />
+                  } @else {
+                    <circle
+                      [attr.cx]="serie.pontos[serie.pontos.length - 1].x"
+                      [attr.cy]="serie.pontos[serie.pontos.length - 1].y"
+                      r="3.5"
+                      class="chart-dot"
+                      [class.dot-down]="!serie.positivo"
+                    />
+                  }
+                </svg>
+
+                @if (pontoHover(); as hover) {
+                  <div
+                    class="chart-tooltip tabular-nums"
+                    [class.align-left]="hover.alinhamento === 'left'"
+                    [class.align-right]="hover.alinhamento === 'right'"
+                    [style.left.%]="hover.leftPct"
+                    [style.top.%]="hover.topPct"
+                  >
+                    <span class="tt-date">{{ hover.data | date: 'dd/MM/yyyy' }}</span>
+                    <strong class="tt-price">{{
+                      hover.preco | currency: 'BRL' : 'symbol' : '1.2-2'
+                    }}</strong>
+                    <span
+                      class="tt-var"
+                      [class.positive]="hover.variacaoDesdeInicio >= 0"
+                      [class.negative]="hover.variacaoDesdeInicio < 0"
+                    >
+                      {{ hover.variacaoDesdeInicio >= 0 ? '+' : '' }}{{
+                        hover.variacaoDesdeInicio | number: '1.2-2'
+                      }}% no período
+                    </span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="muted-msg">Série histórica indisponível para este ativo no momento.</p>
+            }
+          </div>
+        } @else {
+          <div class="panel-body">
+            <p class="muted-msg">Carregando histórico e cotações da B3...</p>
+          </div>
+        }
+      </div>
+
       <div class="panel list-panel">
         <div class="panel-header">
           <div class="panel-title-group">
@@ -131,7 +329,14 @@
                       [class.hit]="alertaAtingido(alerta)"
                     >
                       <td>
-                        <strong class="ticker-code">{{ alerta.ticker }}</strong>
+                        <button
+                          type="button"
+                          class="ticker-link btn-link"
+                          (click)="selecionarTickerGrafico(alerta.ticker)"
+                          title="Ver gráfico de {{ alerta.ticker }}"
+                        >
+                          {{ alerta.ticker }}
+                        </button>
                       </td>
                       <td>
                         <span
@@ -164,8 +369,12 @@
                           cotacoes()[alerta.ticker]?.variacaoPercentual !== null
                         ) {
                           <span
-                            [class.positive]="(cotacoes()[alerta.ticker].variacaoPercentual ?? 0) >= 0"
-                            [class.negative]="(cotacoes()[alerta.ticker].variacaoPercentual ?? 0) < 0"
+                            [class.positive]="
+                              (cotacoes()[alerta.ticker].variacaoPercentual ?? 0) >= 0
+                            "
+                            [class.negative]="
+                              (cotacoes()[alerta.ticker].variacaoPercentual ?? 0) < 0
+                            "
                           >
                             {{ (cotacoes()[alerta.ticker].variacaoPercentual ?? 0) >= 0 ? '+' : '' }}{{
                               cotacoes()[alerta.ticker].variacaoPercentual | number: '1.2-2'

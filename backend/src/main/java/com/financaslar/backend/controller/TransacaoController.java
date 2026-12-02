@@ -86,6 +86,22 @@ public class TransacaoController {
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<TransacaoResponse> atualizar(@AuthenticationPrincipal Usuario usuarioLogado,
+                                                       @PathVariable Integer id,
+                                                       @RequestBody CriarTransacaoRequest request) {
+        Transacao atualizada = transacaoService.atualizar(
+                id,
+                usuarioLogado.getId(),
+                request.descricao(),
+                request.valor(),
+                request.dataOcorrencia(),
+                request.tipo(),
+                request.categoria()
+        );
+        return ResponseEntity.ok(TransacaoResponse.fromEntity(atualizada));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@AuthenticationPrincipal Usuario usuarioLogado,
                                         @PathVariable Integer id) {

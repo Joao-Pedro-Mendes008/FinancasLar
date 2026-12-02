@@ -10,9 +10,12 @@
     <aside class="workspace-rail">
       <div class="panel">
         <div class="panel-header">
-          <h2>Novo lançamento</h2>
+          <h2>{{ editandoId() !== null ? 'Editar lançamento' : 'Novo lançamento' }}</h2>
+          @if (editandoId() !== null) {
+            <button type="button" class="btn-text" (click)="cancelarEdicao()">Cancelar</button>
+          }
         </div>
-        <form [formGroup]="form" (ngSubmit)="criarTransacao()" class="tx-form">
+        <form [formGroup]="form" (ngSubmit)="salvarTransacao()" class="tx-form">
           <div class="field">
             <label for="descricao">Descrição</label>
             <input
@@ -77,7 +80,13 @@
           }
 
           <button type="submit" class="btn-primary" [disabled]="form.invalid || salvando()">
-            {{ salvando() ? 'Salvando...' : 'Adicionar lançamento' }}
+            {{
+              salvando()
+                ? 'Salvando...'
+                : editandoId() !== null
+                  ? 'Salvar alterações'
+                  : 'Adicionar lançamento'
+            }}
           </button>
         </form>
       </div>
@@ -191,7 +200,7 @@
               </thead>
               <tbody>
                 @for (t of transacoesFiltradas(); track t.id) {
-                  <tr>
+                  <tr [class.editing-row]="editandoId() === t.id">
                     <td class="tabular-nums">{{ t.dataOcorrencia | date: 'dd/MM/yyyy' }}</td>
                     <td class="desc-cell">{{ t.descricao }}</td>
                     <td><span class="cat-tag">{{ t.categoria }}</span></td>
@@ -223,9 +232,14 @@
                           </button>
                         </div>
                       } @else {
-                        <button type="button" class="btn-delete" (click)="pedirConfirmacao(t.id)">
-                          Excluir
-                        </button>
+                        <div class="row-actions">
+                          <button type="button" class="btn-edit" (click)="iniciarEdicao(t)">
+                            Editar
+                          </button>
+                          <button type="button" class="btn-delete" (click)="pedirConfirmacao(t.id)">
+                            Excluir
+                          </button>
+                        </div>
                       }
                     </td>
                   </tr>

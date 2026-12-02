@@ -27,6 +27,10 @@ export class TransacaoService {
     return this.http.post<Transacao>(this.baseUrl, payload);
   }
 
+  atualizar(id: number, payload: CriarTransacaoPayload): Observable<Transacao> {
+    return this.http.put<Transacao>(`${this.baseUrl}/${id}`, payload);
+  }
+
   deletar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }

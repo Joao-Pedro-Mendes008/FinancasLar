@@ -18,6 +18,7 @@ export class Transacoes implements OnInit {
   filtroTipo = signal<'Todas' | TipoTransacao>('Todas');
   busca = signal('');
   confirmandoId = signal<number | null>(null);
+  editandoId = signal<number | null>(null);
 
   inicioFiltro = signal('');
   fimFiltro = signal('');
@@ -139,7 +140,36 @@ export class Transacoes implements OnInit {
     this.buscarTransacoes();
   }
 
-  criarTransacao(): void {
+  iniciarEdicao(t: Transacao): void {
+    this.confirmandoId.set(null);
+    this.editandoId.set(t.id);
+    const catPadrao = this.categoriasSugeridas.includes(t.categoria);
+    this.form.patchValue({
+      descricao: t.descricao,
+      valor: Number(t.valor),
+      dataOcorrencia: t.dataOcorrencia,
+      tipo: t.tipo,
+      categoria: catPadrao ? t.categoria : '__outra__',
+    });
+    if (!catPadrao) {
+      this.form.patchValue({ categoriaPersonalizada: t.categoria }, { emitEvent: false });
+      this.form.get('categoriaPersonalizada')?.updateValueAndValidity({ emitEvent: false });
+    }
+  }
+
+  cancelarEdicao(): void {
+    this.editandoId.set(null);
+    this.form.reset({
+      descricao: '',
+      valor: null,
+      dataOcorrencia: new Date().toISOString().slice(0, 10),
+      tipo: 'Despesa',
+      categoria: 'Alimentação',
+      categoriaPersonalizada: '',
+    });
+  }
+
+  salvarTransacao(): void {
     if (this.form.invalid || this.salvando()) {
       this.form.markAllAsTouched();
       return;
@@ -156,19 +186,29 @@ export class Transacoes implements OnInit {
       return;
     }
 
-    this.salvando.set(true);
+    const payload = {
+      descricao: String(raw.descricao ?? '').trim(),
+      valor: Number(raw.valor),
+      dataOcorrencia: raw.dataOcorrencia,
+      tipo: raw.tipo,
+      categoria: categoriaFinal,
+    };
 
-    this.transacaoService
-      .criar({
-        descricao: raw.descricao.trim(),
-        valor: Number(raw.valor),
-        dataOcorrencia: raw.dataOcorrencia,
-        tipo: raw.tipo,
-        categoria: categoriaFinal,
-      })
-      .subscribe({
-        next: () => {
-          this.salvando.set(false);
+    this.salvando.set(true);
+    const idEdicao = this.editandoId();
+
+    const operacao =
+      idEdicao !== null
+        ? this.transacaoService.atualizar(idEdicao, payload)
+        : this.transacaoService.criar(payload);
+
+    operacao.subscribe({
+      next: () => {
+        this.salvando.set(false);
+        if (idEdicao !== null) {
+          this.toastr.success('Transação atualizada!');
+          this.cancelarEdicao();
+        } else {
           this.toastr.success('Transação registrada!');
           this.form.patchValue({
             descricao: '',
@@ -178,13 +218,14 @@ export class Transacoes implements OnInit {
           if (raw.categoria === '__outra__') {
             this.form.patchValue({ categoria: 'Outros' });
           }
-          this.buscarTransacoes();
-        },
-        error: (err) => {
-          this.salvando.set(false);
-          this.toastr.error(err?.error?.message || 'Não foi possível salvar a transação.');
-        },
-      });
+        }
+        this.buscarTransacoes();
+      },
+      error: (err) => {
+        this.salvando.set(false);
+        this.toastr.error(err?.error?.message || 'Não foi possível salvar a transação.');
+      },
+    });
   }
 
   pedirConfirmacao(id: number): void {
@@ -199,6 +240,9 @@ export class Transacoes implements OnInit {
     this.transacaoService.deletar(id).subscribe({
       next: () => {
         this.confirmandoId.set(null);
+        if (this.editandoId() === id) {
+          this.cancelarEdicao();
+        }
         this.transacoes.update((lista) => lista.filter((t) => t.id !== id));
         this.toastr.success('Transação excluída.');
       },

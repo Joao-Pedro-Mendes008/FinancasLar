@@ -283,19 +283,43 @@ table {
   color: $danger-color;
 }
 
+.btn-edit,
 .btn-delete {
   background: none;
-  border: 1px solid $danger-border;
-  color: $danger-color;
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.btn-edit {
+  border: 1px solid $border-color;
+  color: $text-dark;
+
+  &:hover {
+    border-color: $primary-color;
+    background-color: $gray-secondary-bg;
+  }
+}
+
+.btn-delete {
+  border: 1px solid $danger-border;
+  color: $danger-color;
 
   &:hover {
     background-color: $danger-soft;
   }
+}
+
+.row-actions {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+tr.editing-row {
+  background-color: $primary-soft;
 }
 
 .confirm-actions {

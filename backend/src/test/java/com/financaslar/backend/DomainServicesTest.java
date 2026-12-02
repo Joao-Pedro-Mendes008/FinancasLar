@@ -128,4 +128,65 @@ class DomainServicesTest {
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
         verify(usuarioRepository, never()).save(any());
     }
+
+    @Test
+    void deveAtualizarTransacaoDoProprioUsuario() {
+        Usuario dono = Usuario.builder().id(10).build();
+        Transacao existente = Transacao.builder()
+                .id(5)
+                .usuario(dono)
+                .descricao("Mercado")
+                .valor(new BigDecimal("100.00"))
+                .dataOcorrencia(LocalDate.of(2026, 11, 1))
+                .tipo(TipoTransacao.Despesa)
+                .categoria("Alimentação")
+                .build();
+
+        when(transacaoRepository.findById(5)).thenReturn(Optional.of(existente));
+        when(transacaoRepository.save(any(Transacao.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Transacao atualizada = transacaoService.atualizar(
+                5,
+                10,
+                "  Feira semanal  ",
+                new BigDecimal("145.50"),
+                LocalDate.of(2026, 11, 2),
+                TipoTransacao.Despesa,
+                "  Alimentação  "
+        );
+
+        assertEquals("Feira semanal", atualizada.getDescricao());
+        assertEquals(new BigDecimal("145.50"), atualizada.getValor());
+        assertEquals(LocalDate.of(2026, 11, 2), atualizada.getDataOcorrencia());
+    }
+
+    @Test
+    void deveImpedirAtualizacaoDeTransacaoDeOutroUsuario() {
+        Usuario dono = Usuario.builder().id(10).build();
+        Transacao existente = Transacao.builder()
+                .id(5)
+                .usuario(dono)
+                .descricao("Mercado")
+                .valor(new BigDecimal("100.00"))
+                .dataOcorrencia(LocalDate.now())
+                .tipo(TipoTransacao.Despesa)
+                .categoria("Alimentação")
+                .build();
+
+        when(transacaoRepository.findById(5)).thenReturn(Optional.of(existente));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> transacaoService.atualizar(
+                        5,
+                        99,
+                        "Alterada",
+                        new BigDecimal("50.00"),
+                        LocalDate.now(),
+                        TipoTransacao.Despesa,
+                        "Outros"
+                ));
+
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(transacaoRepository, never()).save(any());
+    }
 }

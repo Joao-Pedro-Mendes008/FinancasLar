@@ -21,9 +21,10 @@ public class TransacaoService {
     private final TransacaoRepository transacaoRepository;
     private final UsuarioService usuarioService;
 
-    @Transactional
-    public Transacao criar(Integer usuarioId, String descricao, BigDecimal valor,
-                           LocalDate dataOcorrencia, TipoTransacao tipo, String categoria) {
+    private record CamposValidados(String descricao, String categoria) {}
+
+    private CamposValidados validarCampos(String descricao, BigDecimal valor,
+                                          LocalDate dataOcorrencia, TipoTransacao tipo, String categoria) {
         String descricaoLimpa = descricao == null ? "" : descricao.trim();
         String categoriaLimpa = categoria == null ? "" : categoria.trim();
 
@@ -47,17 +48,45 @@ public class TransacaoService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "A categoria é obrigatória e deve ter no máximo 50 caracteres.");
         }
+        return new CamposValidados(descricaoLimpa, categoriaLimpa);
+    }
+
+    @Transactional
+    public Transacao criar(Integer usuarioId, String descricao, BigDecimal valor,
+                           LocalDate dataOcorrencia, TipoTransacao tipo, String categoria) {
+        CamposValidados campos = validarCampos(descricao, valor, dataOcorrencia, tipo, categoria);
 
         Usuario usuario = usuarioService.buscarPorId(usuarioId);
 
         Transacao transacao = Transacao.builder()
                 .usuario(usuario)
-                .descricao(descricaoLimpa)
+                .descricao(campos.descricao())
                 .valor(valor)
                 .dataOcorrencia(dataOcorrencia)
                 .tipo(tipo)
-                .categoria(categoriaLimpa)
+                .categoria(campos.categoria())
                 .build();
+
+        return transacaoRepository.save(transacao);
+    }
+
+    @Transactional
+    public Transacao atualizar(Integer transacaoId, Integer usuarioId, String descricao, BigDecimal valor,
+                               LocalDate dataOcorrencia, TipoTransacao tipo, String categoria) {
+        CamposValidados campos = validarCampos(descricao, valor, dataOcorrencia, tipo, categoria);
+
+        Transacao transacao = transacaoRepository.findById(transacaoId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Transação não encontrada."));
+
+        if (!transacao.getUsuario().getId().equals(usuarioId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acesso negado a esta transação.");
+        }
+
+        transacao.setDescricao(campos.descricao());
+        transacao.setValor(valor);
+        transacao.setDataOcorrencia(dataOcorrencia);
+        transacao.setTipo(tipo);
+        transacao.setCategoria(campos.categoria());
 
         return transacaoRepository.save(transacao);
     }
