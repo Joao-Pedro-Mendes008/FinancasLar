@@ -1,9 +1,13 @@
+export type EstiloVisualApi = 'padrao' | 'mojangles' | 'frutiger-aero';
+
 export interface LoginResponse {
   token: string;
   id: number;
   nome: string;
   email: string;
   scoreCredito: number;
+  temaVisual?: EstiloVisualApi;
+  modoEscuro?: boolean;
 }
 
 export interface Usuario {
@@ -12,6 +16,8 @@ export interface Usuario {
   email: string;
   scoreCredito: number;
   criadoEm?: string;
+  temaVisual?: EstiloVisualApi;
+  modoEscuro?: boolean;
 }
 
 export type TipoTransacao = 'Receita' | 'Despesa';

@@ -53,7 +53,7 @@
             <button
               type="button"
               class="theme-toggle"
-              (click)="themeService.toggle()"
+              (click)="alternarModoEscuro()"
               [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
             >
               {{ themeService.isDark() ? 'Modo claro' : 'Modo escuro' }}
@@ -67,7 +67,7 @@
         <button
           type="button"
           class="theme-toggle"
-          (click)="themeService.toggle()"
+          (click)="alternarModoEscuro()"
           [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
           [title]="themeService.isDark() ? 'Mudar para modo claro' : 'Mudar para modo escuro'"
         >

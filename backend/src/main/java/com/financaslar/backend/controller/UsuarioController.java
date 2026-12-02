@@ -19,14 +19,25 @@ public class UsuarioController {
 
     public record RegistrarUsuarioRequest(String nome, String email, String senha) {}
     public record AtualizarScoreRequest(Integer scoreCredito) {}
-    public record UsuarioResponse(Integer id, String nome, String email, Integer scoreCredito, LocalDateTime criadoEm) {
+    public record AtualizarTemaRequest(String temaVisual, Boolean modoEscuro) {}
+    public record UsuarioResponse(
+            Integer id,
+            String nome,
+            String email,
+            Integer scoreCredito,
+            LocalDateTime criadoEm,
+            String temaVisual,
+            Boolean modoEscuro
+    ) {
         public static UsuarioResponse fromEntity(Usuario usuario) {
             return new UsuarioResponse(
                     usuario.getId(),
                     usuario.getNome(),
                     usuario.getEmail(),
                     usuario.getScoreCredito(),
-                    usuario.getCriadoEm()
+                    usuario.getCriadoEm(),
+                    usuario.getTemaVisual() != null ? usuario.getTemaVisual() : "padrao",
+                    Boolean.TRUE.equals(usuario.getModoEscuro())
             );
         }
     }
@@ -47,6 +58,17 @@ public class UsuarioController {
     public ResponseEntity<UsuarioResponse> atualizarScore(@AuthenticationPrincipal Usuario usuarioLogado,
                                                           @RequestBody AtualizarScoreRequest request) {
         Usuario atualizado = usuarioService.atualizarScoreCredito(usuarioLogado.getId(), request.scoreCredito());
+        return ResponseEntity.ok(UsuarioResponse.fromEntity(atualizado));
+    }
+
+    @PatchMapping("/tema")
+    public ResponseEntity<UsuarioResponse> atualizarTema(@AuthenticationPrincipal Usuario usuarioLogado,
+                                                         @RequestBody AtualizarTemaRequest request) {
+        Usuario atualizado = usuarioService.atualizarPreferenciasTema(
+                usuarioLogado.getId(),
+                request != null ? request.temaVisual() : null,
+                request != null ? request.modoEscuro() : null
+        );
         return ResponseEntity.ok(UsuarioResponse.fromEntity(atualizado));
     }
 }

@@ -31,7 +31,9 @@ public class AuthController {
             Integer id,
             String nome,
             String email,
-            Integer scoreCredito
+            Integer scoreCredito,
+            String temaVisual,
+            Boolean modoEscuro
     ) {}
 
     @PostMapping("/login")
@@ -64,7 +66,9 @@ public class AuthController {
                 usuario.getId(),
                 usuario.getNome(),
                 usuario.getEmail(),
-                usuario.getScoreCredito()
+                usuario.getScoreCredito(),
+                usuario.getTemaVisual() != null ? usuario.getTemaVisual() : "padrao",
+                Boolean.TRUE.equals(usuario.getModoEscuro())
         ));
     }
 }

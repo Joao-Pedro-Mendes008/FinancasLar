@@ -43,8 +43,10 @@ export class Login implements OnInit {
     const { email, password } = this.loginForm.value;
 
     this.authService.login(email, password).subscribe({
-      next: () => {
+      next: (res) => {
         this.carregando = false;
+        this.themeService.setEstilo(res.temaVisual ?? 'padrao');
+        this.themeService.setDark(Boolean(res.modoEscuro));
         this.toastService.success('Login realizado com sucesso!');
         this.router.navigate(['/painel']);
       },

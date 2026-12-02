@@ -17,10 +17,21 @@ export class AppShell implements OnInit {
 
   ngOnInit(): void {
     this.authService.buscarPerfil().subscribe({
+      next: (usuario) => {
+        this.themeService.setEstilo(usuario.temaVisual ?? 'padrao');
+        this.themeService.setDark(Boolean(usuario.modoEscuro));
+      },
       error: () => {
         // Interceptor handles 401; transient errors keep cached user info
       },
     });
+  }
+
+  alternarModoEscuro(): void {
+    this.themeService.toggle();
+    this.authService
+      .atualizarTema(this.themeService.estilo(), this.themeService.isDark())
+      .subscribe({ error: () => {} });
   }
 
   alternarMenu(): void {

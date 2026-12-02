@@ -42,6 +42,14 @@ public class Usuario {
     @Column(name = "bloqueado")
     private Boolean bloqueado = false;
 
+    @Builder.Default
+    @Column(name = "tema_visual", length = 20, nullable = false)
+    private String temaVisual = "padrao";
+
+    @Builder.Default
+    @Column(name = "modo_escuro", nullable = false)
+    private Boolean modoEscuro = false;
+
     @CreationTimestamp
     @Column(name = "criado_em", updatable = false)
     private LocalDateTime criadoEm;

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Set;
 import java.util.regex.Pattern;
 
 @Service
@@ -17,6 +18,8 @@ public class UsuarioService {
 
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Set<String> TEMAS_VALIDOS =
+            Set.of("padrao", "mojangles", "frutiger-aero");
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -67,6 +70,27 @@ public class UsuarioService {
 
         Usuario usuario = buscarPorId(usuarioId);
         usuario.setScoreCredito(novoScore);
+        return usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public Usuario atualizarPreferenciasTema(Integer usuarioId, String temaVisual, Boolean modoEscuro) {
+        Usuario usuario = buscarPorId(usuarioId);
+
+        if (temaVisual != null && !temaVisual.isBlank()) {
+            String tema = temaVisual.trim().toLowerCase();
+            if (!TEMAS_VALIDOS.contains(tema)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tema visual inválido.");
+            }
+            usuario.setTemaVisual(tema);
+        } else if (usuario.getTemaVisual() == null) {
+            usuario.setTemaVisual("padrao");
+        }
+
+        if (modoEscuro != null) {
+            usuario.setModoEscuro(modoEscuro);
+        }
+
         return usuarioRepository.save(usuario);
     }
 

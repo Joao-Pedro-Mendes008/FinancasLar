@@ -3,7 +3,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { getApiBaseUrl } from '../core/api-config';
-import { LoginResponse, Usuario } from './types/api.types';
+import { EstiloVisualApi, LoginResponse, Usuario } from './types/api.types';
 
 const TOKEN_KEY = 'financaslar_token';
 const USER_KEY = 'financaslar_user';
@@ -37,6 +37,8 @@ export class AuthService {
             nome: res.nome,
             email: res.email,
             scoreCredito: res.scoreCredito ?? 0,
+            temaVisual: res.temaVisual ?? 'padrao',
+            modoEscuro: Boolean(res.modoEscuro),
           };
           this.salvarUsuario(usuario);
         }),
@@ -60,6 +62,12 @@ export class AuthService {
   atualizarScore(scoreCredito: number): Observable<Usuario> {
     return this.http
       .patch<Usuario>(`${this.baseUrl}/api/usuarios/score`, { scoreCredito })
+      .pipe(tap((usuario) => this.salvarUsuario(usuario)));
+  }
+
+  atualizarTema(temaVisual: EstiloVisualApi, modoEscuro: boolean): Observable<Usuario> {
+    return this.http
+      .patch<Usuario>(`${this.baseUrl}/api/usuarios/tema`, { temaVisual, modoEscuro })
       .pipe(tap((usuario) => this.salvarUsuario(usuario)));
   }
 

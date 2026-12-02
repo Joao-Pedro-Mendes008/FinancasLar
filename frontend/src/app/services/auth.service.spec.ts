@@ -46,4 +46,26 @@ describe('AuthService', () => {
     service.logout(false);
     expect(service.isAuthenticated()).toBe(false);
   });
+
+  it('should persist temaVisual and modoEscuro via PATCH /api/usuarios/tema', () => {
+    service.atualizarTema('mojangles', true).subscribe((usuario) => {
+      expect(usuario.temaVisual).toBe('mojangles');
+      expect(usuario.modoEscuro).toBe(true);
+    });
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/usuarios/tema'));
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ temaVisual: 'mojangles', modoEscuro: true });
+    req.flush({
+      id: 1,
+      nome: 'João Silva',
+      email: 'joao@lar.com',
+      scoreCredito: 720,
+      temaVisual: 'mojangles',
+      modoEscuro: true,
+    });
+
+    expect(service.usuario()?.temaVisual).toBe('mojangles');
+    expect(service.usuario()?.modoEscuro).toBe(true);
+  });
 });

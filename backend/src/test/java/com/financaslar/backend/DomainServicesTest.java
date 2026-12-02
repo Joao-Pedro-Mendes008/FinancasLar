@@ -104,4 +104,28 @@ class DomainServicesTest {
         assertEquals("PETR4", salvo.getTicker());
         assertTrue(salvo.getAtivo());
     }
+
+    @Test
+    void deveAtualizarPreferenciasDeTemaValidas() {
+        Usuario usuario = Usuario.builder().id(1).temaVisual("padrao").modoEscuro(false).build();
+        when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Usuario atualizado = usuarioService.atualizarPreferenciasTema(1, " Frutiger-Aero ", true);
+
+        assertEquals("frutiger-aero", atualizado.getTemaVisual());
+        assertTrue(atualizado.getModoEscuro());
+    }
+
+    @Test
+    void deveRejeitarTemaVisualInvalido() {
+        Usuario usuario = Usuario.builder().id(1).temaVisual("padrao").modoEscuro(false).build();
+        when(usuarioRepository.findById(1)).thenReturn(Optional.of(usuario));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> usuarioService.atualizarPreferenciasTema(1, "desconhecido", false));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(usuarioRepository, never()).save(any());
+    }
 }

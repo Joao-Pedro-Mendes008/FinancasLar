@@ -44,6 +44,8 @@ class AuthControllerTest {
                 .senhaHash("hash")
                 .scoreCredito(750)
                 .bloqueado(false)
+                .temaVisual("mojangles")
+                .modoEscuro(true)
                 .build();
 
         when(usuarioRepository.findByEmail("ana@lar.com")).thenReturn(Optional.of(usuario));
@@ -57,6 +59,8 @@ class AuthControllerTest {
         assertNotNull(resposta.getBody());
         assertEquals("jwt-token-123", resposta.getBody().token());
         assertEquals("Ana Paula", resposta.getBody().nome());
+        assertEquals("mojangles", resposta.getBody().temaVisual());
+        assertTrue(resposta.getBody().modoEscuro());
         verify(usuarioService).resetarTentativasLogin(usuario);
     }
 
