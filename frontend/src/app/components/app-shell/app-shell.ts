@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ThemeService } from '../../services/theme.service';
@@ -11,7 +11,6 @@ import { ThemeService } from '../../services/theme.service';
 })
 export class AppShell implements OnInit {
   readonly themeService = inject(ThemeService);
-  menuAberto = signal(false);
 
   constructor(public authService: AuthService) {}
 
@@ -32,14 +31,6 @@ export class AppShell implements OnInit {
     this.authService
       .atualizarTema(this.themeService.estilo(), this.themeService.isDark())
       .subscribe({ error: () => {} });
-  }
-
-  alternarMenu(): void {
-    this.menuAberto.update((v) => !v);
-  }
-
-  fecharMenu(): void {
-    this.menuAberto.set(false);
   }
 
   sair(): void {

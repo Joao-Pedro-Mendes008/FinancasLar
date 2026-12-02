@@ -1,67 +1,21 @@
 <div class="app-layout">
   <header class="topbar">
-    <div class="topbar-inner">
-      <a routerLink="/painel" class="brand" (click)="fecharMenu()">
-        @if (themeService.estilo() === 'mojangles') {
-          <img src="/images/gold-block.png" alt="FinançasLar" class="brand-logo brand-logo-icon" />
-          <span class="brand-name">FinançasLar</span>
-        } @else if (themeService.estilo() === 'frutiger-aero') {
-          <img src="/svg/win-aero-logo.svg" alt="FinançasLar" class="brand-logo brand-logo-icon" />
-          <span class="brand-name">FinançasLar</span>
-        } @else {
-          <img src="/images/Logo.png" alt="FinançasLar" class="brand-logo" />
-        }
-      </a>
-
-      <button
-        type="button"
-        class="menu-toggle"
-        (click)="alternarMenu()"
-        [attr.aria-expanded]="menuAberto()"
-        aria-label="Abrir menu"
-      >
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
-
-      <nav class="nav-links" [class.open]="menuAberto()">
-        <a
-          routerLink="/painel"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="fecharMenu()"
-        >
-          Visão Geral
+    <div class="topbar-utility">
+      <div class="brand-context">
+        <a routerLink="/painel" class="brand">
+          @if (themeService.estilo() === 'mojangles') {
+            <img src="/images/gold-block.png" alt="FinançasLar" class="brand-logo brand-logo-icon" />
+            <span class="brand-name">FinançasLar</span>
+          } @else if (themeService.estilo() === 'frutiger-aero') {
+            <img src="/svg/win-aero-logo.svg" alt="FinançasLar" class="brand-logo brand-logo-icon" />
+            <span class="brand-name">FinançasLar</span>
+          } @else {
+            <img src="/images/Logo.png" alt="FinançasLar" class="brand-logo" />
+          }
         </a>
-        <a routerLink="/transacoes" routerLinkActive="active" (click)="fecharMenu()">
-          Transações
-        </a>
-        <a routerLink="/alertas" routerLinkActive="active" (click)="fecharMenu()">
-          Alertas de Mercado
-        </a>
-        <a routerLink="/perfil" routerLinkActive="active" (click)="fecharMenu()">
-          Perfil & Score
-        </a>
-        <a routerLink="/personalizar" routerLinkActive="active" (click)="fecharMenu()">
-          Personalizar
-        </a>
-
-        <div class="mobile-user-actions">
-          <span class="user-name">{{ authService.primeiroNome() || 'Minha conta' }}</span>
-          <div class="mobile-btns">
-            <button
-              type="button"
-              class="theme-toggle"
-              (click)="alternarModoEscuro()"
-              [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
-            >
-              {{ themeService.isDark() ? 'Modo claro' : 'Modo escuro' }}
-            </button>
-            <button type="button" class="btn-logout" (click)="sair()">Sair</button>
-          </div>
-        </div>
-      </nav>
+        <span class="context-sep" aria-hidden="true">/</span>
+        <span class="context-user">{{ authService.primeiroNome() || 'Conta' }}</span>
+      </div>
 
       <div class="user-actions">
         <button
@@ -72,20 +26,62 @@
           [title]="themeService.isDark() ? 'Mudar para modo claro' : 'Mudar para modo escuro'"
         >
           @if (themeService.isDark()) {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
           } @else {
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
           }
         </button>
-        <span class="user-name">Olá, {{ authService.primeiroNome() || 'Usuário' }}</span>
         <button type="button" class="btn-logout" (click)="sair()">Sair</button>
       </div>
     </div>
+
+    <nav class="subnav" aria-label="Navegação principal">
+      <a
+        routerLink="/painel"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="2" y="2" width="5" height="5" rx="1"></rect>
+          <rect x="9" y="2" width="5" height="5" rx="1"></rect>
+          <rect x="2" y="9" width="5" height="5" rx="1"></rect>
+          <rect x="9" y="9" width="5" height="5" rx="1"></rect>
+        </svg>
+        <span>Visão Geral</span>
+      </a>
+      <a routerLink="/transacoes" routerLinkActive="active">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M3 5h10M10 2l3 3-3 3M13 11H3M6 8l-3 3 3 3"></path>
+        </svg>
+        <span>Transações</span>
+      </a>
+      <a routerLink="/alertas" routerLinkActive="active">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2 12l4-4 3 3 5-6"></path>
+          <path d="M11 5h3v3"></path>
+        </svg>
+        <span>Alertas de Mercado</span>
+      </a>
+      <a routerLink="/perfil" routerLinkActive="active">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8" cy="5.5" r="2.75"></circle>
+          <path d="M3 13.5c.8-2.4 2.7-3.5 5-3.5s4.2 1.1 5 3.5"></path>
+        </svg>
+        <span>Perfil & Score</span>
+      </a>
+      <a routerLink="/personalizar" routerLinkActive="active">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="8" cy="8" r="2.5"></circle>
+          <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"></path>
+        </svg>
+        <span>Personalizar</span>
+      </a>
+    </nav>
   </header>
 
   <main class="page-container">
@@ -93,7 +89,7 @@
   </main>
 
   <footer class="app-footer">
-    <span>FinançasLar · Onde suas finanças encontram um lar</span>
+    <span>FinançasLar · Controle financeiro residencial</span>
     <span class="footer-sep">·</span>
     <a routerLink="/sobre" class="footer-link">Sobre nós</a>
   </footer>

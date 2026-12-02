@@ -2,12 +2,14 @@
   <div class="page-header">
     <div>
       <h1>Transações</h1>
-      <p class="subtitle">Registre entradas e despesas do lar e acompanhe por período.</p>
+      <p class="subtitle">Registre entradas e despesas do lar e filtre lançamentos por período.</p>
     </div>
   </div>
 
-  <div class="card form-card">
-    <h2>Nova transação</h2>
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Novo lançamento</h2>
+    </div>
     <form [formGroup]="form" (ngSubmit)="criarTransacao()" class="tx-form">
       <div class="field span-2">
         <label for="descricao">Descrição</label>
@@ -70,8 +72,60 @@
     </form>
   </div>
 
-  <div class="card">
-    <div class="filters-bar">
+  <div class="panel">
+    <div class="panel-header">
+      <div class="header-left">
+        <h2>Histórico</h2>
+        <span class="count-chip tabular-nums">{{ transacoesFiltradas().length }}</span>
+      </div>
+      <div class="totals-inline tabular-nums">
+        <span>Receitas: <strong class="positive">{{ totalReceitas() | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong></span>
+        <span>·</span>
+        <span>Despesas: <strong class="negative">{{ totalDespesas() | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong></span>
+        <span>·</span>
+        <span>
+          Saldo:
+          <strong [class.positive]="saldoPeriodo() >= 0" [class.negative]="saldoPeriodo() < 0">
+            {{ saldoPeriodo() | currency: 'BRL' : 'symbol' : '1.2-2' }}
+          </strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="panel-toolbar">
+      <div class="quick-filter-group">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Buscar descrição ou categoria..."
+          [value]="busca()"
+          (input)="busca.set($any($event.target).value)"
+        />
+        <div class="type-pills">
+          <button
+            type="button"
+            [class.active]="filtroTipo() === 'Todas'"
+            (click)="filtroTipo.set('Todas')"
+          >
+            Todas
+          </button>
+          <button
+            type="button"
+            [class.active]="filtroTipo() === 'Receita'"
+            (click)="filtroTipo.set('Receita')"
+          >
+            Receitas
+          </button>
+          <button
+            type="button"
+            [class.active]="filtroTipo() === 'Despesa'"
+            (click)="filtroTipo.set('Despesa')"
+          >
+            Despesas
+          </button>
+        </div>
+      </div>
+
       <div class="period-group">
         <div class="mini-field">
           <label for="inicio">De</label>
@@ -97,56 +151,6 @@
           <button type="button" class="btn-text" (click)="limparPeriodo()">Limpar</button>
         }
       </div>
-
-      <div class="quick-filter-group">
-        <div class="type-pills">
-          <button
-            type="button"
-            [class.active]="filtroTipo() === 'Todas'"
-            (click)="filtroTipo.set('Todas')"
-          >
-            Todas
-          </button>
-          <button
-            type="button"
-            [class.active]="filtroTipo() === 'Receita'"
-            (click)="filtroTipo.set('Receita')"
-          >
-            Receitas
-          </button>
-          <button
-            type="button"
-            [class.active]="filtroTipo() === 'Despesa'"
-            (click)="filtroTipo.set('Despesa')"
-          >
-            Despesas
-          </button>
-        </div>
-        <input
-          type="text"
-          class="search-input"
-          placeholder="Buscar descrição ou categoria..."
-          [value]="busca()"
-          (input)="busca.set($any($event.target).value)"
-        />
-      </div>
-    </div>
-
-    <div class="totals-strip">
-      <div>
-        <span>Receitas:</span>
-        <strong class="positive">{{ totalReceitas() | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
-      </div>
-      <div>
-        <span>Despesas:</span>
-        <strong class="negative">{{ totalDespesas() | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
-      </div>
-      <div>
-        <span>Saldo:</span>
-        <strong [class.positive]="saldoPeriodo() >= 0" [class.negative]="saldoPeriodo() < 0">
-          {{ saldoPeriodo() | currency: 'BRL' : 'symbol' : '1.2-2' }}
-        </strong>
-      </div>
     </div>
 
     @if (carregando()) {
@@ -169,7 +173,7 @@
           <tbody>
             @for (t of transacoesFiltradas(); track t.id) {
               <tr>
-                <td>{{ t.dataOcorrencia | date: 'dd/MM/yyyy' }}</td>
+                <td class="tabular-nums">{{ t.dataOcorrencia | date: 'dd/MM/yyyy' }}</td>
                 <td class="desc-cell">{{ t.descricao }}</td>
                 <td><span class="cat-tag">{{ t.categoria }}</span></td>
                 <td>
@@ -182,7 +186,7 @@
                   </span>
                 </td>
                 <td
-                  class="right amount-cell"
+                  class="right amount-cell tabular-nums"
                   [class.positive]="t.tipo === 'Receita'"
                   [class.negative]="t.tipo === 'Despesa'"
                 >

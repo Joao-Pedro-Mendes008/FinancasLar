@@ -3,39 +3,73 @@
 .transacoes-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .page-header h1 {
-  color: $secondary-color;
-  font-size: 1.5rem;
+  color: $text-dark;
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
 .subtitle {
-  color: $text-color;
-  font-size: 14px;
+  color: $text-muted;
+  font-size: 13.5px;
 }
 
-.card {
+.panel {
   background-color: $card-bg;
   border: 1px solid $border-color;
   border-radius: 4px;
-  padding: 15px 16px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: $gray-secondary-bg;
+  border-bottom: 1px solid $border-color;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
   h2 {
-    font-size: 1.05rem;
+    font-size: 13.5px;
     font-weight: 600;
-    color: $secondary-color;
-    margin-bottom: 12px;
+    color: $text-dark;
   }
+}
+
+.count-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background-color: $muted-badge-bg;
+  color: $text-dark;
+}
+
+.totals-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: $text-muted;
 }
 
 .tx-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px;
+  padding: 16px;
   align-items: end;
 
   .span-2 {
@@ -46,10 +80,10 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 
   label {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     color: $text-dark;
   }
@@ -59,8 +93,8 @@
     background-color: $gray-secondary-bg;
     border: 1px solid $border-input;
     border-radius: 4px;
-    padding: 10px 12px;
-    font-size: 14px;
+    padding: 8px 10px;
+    font-size: 13.5px;
     color: $text-dark;
     outline: none;
 
@@ -72,12 +106,12 @@
 
 .btn-primary {
   width: 100%;
-  padding: 10px 18px;
+  padding: 9px 16px;
   border-radius: 4px;
   border: none;
   background-color: $primary-color;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
 
@@ -91,30 +125,32 @@
   }
 }
 
-.filters-bar {
+.panel-toolbar {
   display: flex;
   justify-content: space-between;
+  align-items: flex-end;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid $border-color;
 }
 
 .period-group,
 .quick-filter-group {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .mini-field {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
 
   label {
     font-size: 12px;
-    color: $text-color;
+    color: $text-muted;
   }
 
   input {
@@ -122,23 +158,24 @@
     border: 1px solid $border-input;
     color: $text-dark;
     border-radius: 4px;
-    padding: 7px 10px;
-    font-size: 13px;
+    padding: 6px 8px;
+    font-size: 12.5px;
   }
 }
 
 .btn-outline {
-  padding: 8px 13px;
+  padding: 6px 12px;
   border-radius: 4px;
-  border: 1px solid $primary-color;
-  background-color: transparent;
-  color: $primary-color;
-  font-size: 13px;
-  font-weight: 600;
+  border: 1px solid $border-color;
+  background-color: $card-bg;
+  color: $text-dark;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
 
   &:hover {
-    background-color: $primary-soft;
+    border-color: $primary-color;
+    background-color: $gray-secondary-bg;
   }
 }
 
@@ -147,9 +184,9 @@
   border: none;
   color: $secondary-color;
   text-decoration: underline;
-  font-size: 13px;
+  font-size: 12.5px;
   cursor: pointer;
-  padding: 8px 4px;
+  padding: 6px 4px;
 }
 
 .type-pills {
@@ -160,12 +197,17 @@
 
   button {
     border: none;
+    border-right: 1px solid $border-color;
     background-color: $card-bg;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 6px 11px;
+    font-size: 12.5px;
     font-weight: 500;
     color: $text-color;
     cursor: pointer;
+
+    &:last-child {
+      border-right: none;
+    }
 
     &.active {
       background-color: $primary-color;
@@ -180,29 +222,13 @@
   border: 1px solid $border-input;
   color: $text-dark;
   border-radius: 4px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   font-size: 13px;
-  min-width: 210px;
+  min-width: 220px;
   outline: none;
 
   &:focus {
     border-color: $primary-color;
-  }
-}
-
-.totals-strip {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-  background-color: $gray-secondary-bg;
-  padding: 12px 16px;
-  border-radius: 4px;
-  margin-bottom: 16px;
-  font-size: 14px;
-
-  span {
-    margin-right: 6px;
-    color: $text-color;
   }
 }
 
@@ -221,21 +247,32 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 13.5px;
 
   th {
     text-align: left;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 600;
-    color: $text-color;
-    padding: 10px 12px;
-    border-bottom: 2px solid $gray-background;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: $text-muted;
+    background-color: $gray-secondary-bg;
+    padding: 9px 16px;
+    border-bottom: 1px solid $border-color;
   }
 
   td {
-    padding: 12px;
-    border-bottom: 1px solid $gray-background;
+    padding: 10px 16px;
+    border-bottom: 1px solid $border-color;
     color: $text-dark;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background-color: $gray-secondary-bg;
   }
 
   .right {
@@ -253,16 +290,17 @@ table {
 }
 
 .cat-tag {
-  background-color: $gray-secondary-bg;
-  padding: 3px 8px;
+  background-color: $muted-badge-bg;
+  color: $text-dark;
+  padding: 2px 7px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .tipo-badge {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 4px;
 
   &.receita {
@@ -280,7 +318,7 @@ table {
   background: none;
   border: 1px solid $danger-border;
   color: $danger-color;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
@@ -301,7 +339,7 @@ table {
   background-color: $danger-color;
   color: #ffffff;
   border: none;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
@@ -312,7 +350,7 @@ table {
   text-align: center;
   padding: 28px;
   color: $text-muted;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 @media (max-width: 700px) {

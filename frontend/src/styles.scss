@@ -22,20 +22,20 @@
   --primary-hover: #588329;
   --primary-soft: #eef5e6;
   --secondary-color: #293D09;
-  --text-color: #555555;
-  --text-dark: #252b1e;
-  --text-muted: #777777;
-  --gray-background: #EEEEEE;
-  --gray-secondary-bg: #F1F3F6;
-  --border-color: #d6dbd2;
-  --border-input: #dfe3e8;
-  --card-bg: #FFFFFF;
+  --text-color: #4b5563;
+  --text-dark: #1f2328;
+  --text-muted: #656d76;
+  --gray-background: #f6f8fa;
+  --gray-secondary-bg: #f3f5f7;
+  --border-color: #d0d7de;
+  --border-input: #d0d7de;
+  --card-bg: #ffffff;
   --danger-color: #b84238;
   --danger-soft: #fbeceb;
   --danger-border: #e0c7c5;
   --warning-color: #a87018;
   --warning-soft: #fcf4e4;
-  --muted-badge-bg: #e4e7ec;
+  --muted-badge-bg: #eaeef2;
 }
 
 html.dark-theme {
@@ -43,20 +43,20 @@ html.dark-theme {
   --primary-hover: #86be4a;
   --primary-soft: #27341b;
   --secondary-color: #b7d393;
-  --text-color: #c5cbc1;
-  --text-dark: #eef2eb;
-  --text-muted: #98a193;
-  --gray-background: #151814;
-  --gray-secondary-bg: #262c24;
-  --border-color: #31392d;
-  --border-input: #384134;
-  --card-bg: #1d221b;
+  --text-color: #b1bac4;
+  --text-dark: #e6edf3;
+  --text-muted: #8b949e;
+  --gray-background: #0d1117;
+  --gray-secondary-bg: #21262d;
+  --border-color: #30363d;
+  --border-input: #30363d;
+  --card-bg: #161b22;
   --danger-color: #e07067;
   --danger-soft: #3a2120;
   --danger-border: #5a3331;
   --warning-color: #e2a94b;
   --warning-soft: #362c1a;
-  --muted-badge-bg: #2f362c;
+  --muted-badge-bg: #21262d;
 }
 
 * {
@@ -84,6 +84,10 @@ a {
 
 .toast-container .ngx-toastr {
   border-radius: 4px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------------
@@ -152,9 +156,12 @@ html.theme-mojangles {
   }
 
   .card,
+  .panel,
+  .kpi-strip,
   .alert-item,
   .member-card,
   .topbar,
+  .subnav,
   .app-footer,
   .nav-links.open,
   .toast-container .ngx-toastr {
@@ -164,6 +171,7 @@ html.theme-mojangles {
   }
 
   .topbar,
+  .subnav,
   .app-footer {
     box-shadow: none !important;
   }
@@ -260,11 +268,14 @@ html.theme-frutiger-aero {
     --muted-badge-bg: #1d4360;
   }
 
-  .topbar {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%);
+  .topbar,
+  .subnav {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 65%);
   }
 
-  .card {
+  .card,
+  .panel,
+  .kpi-strip {
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 40%);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(10, 42, 66, 0.12);
   }

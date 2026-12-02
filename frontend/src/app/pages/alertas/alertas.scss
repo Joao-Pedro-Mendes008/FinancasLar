@@ -3,49 +3,84 @@
 .alertas-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .page-header h1 {
-  color: $secondary-color;
-  font-size: 1.5rem;
+  color: $text-dark;
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
 .subtitle {
-  color: $text-color;
-  font-size: 14px;
+  color: $text-muted;
+  font-size: 13.5px;
 }
 
-.card {
+.panel {
   background-color: $card-bg;
   border: 1px solid $border-color;
   border-radius: 4px;
-  padding: 15px 16px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: $gray-secondary-bg;
+  border-bottom: 1px solid $border-color;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
   h2 {
-    font-size: 1.05rem;
+    font-size: 13.5px;
     font-weight: 600;
-    color: $secondary-color;
-    margin-bottom: 12px;
+    color: $text-dark;
   }
+}
+
+.panel-body {
+  padding: 16px;
+}
+
+.count-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background-color: $muted-badge-bg;
+  color: $text-dark;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .alerta-form {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
+  gap: 12px;
   align-items: end;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 
   label {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     color: $text-dark;
   }
@@ -55,8 +90,8 @@
     background-color: $gray-secondary-bg;
     border: 1px solid $border-input;
     border-radius: 4px;
-    padding: 10px 12px;
-    font-size: 14px;
+    padding: 8px 10px;
+    font-size: 13.5px;
     color: $text-dark;
     outline: none;
 
@@ -68,12 +103,12 @@
 
 .btn-primary {
   width: 100%;
-  padding: 10px 18px;
+  padding: 9px 16px;
   border-radius: 4px;
   border: none;
   background-color: $primary-color;
   color: #ffffff;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
 
@@ -92,8 +127,8 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: 14px;
-  font-size: 12.5px;
+  margin-top: 12px;
+  font-size: 12px;
   color: $text-muted;
 }
 
@@ -101,7 +136,7 @@
   background-color: $gray-secondary-bg;
   border: 1px solid $border-color;
   border-radius: 4px;
-  padding: 4px 10px;
+  padding: 3px 9px;
   font-size: 12px;
   font-weight: 600;
   color: $secondary-color;
@@ -113,15 +148,6 @@
   }
 }
 
-.list-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
 .type-pills {
   display: flex;
   border: 1px solid $border-color;
@@ -130,12 +156,17 @@
 
   button {
     border: none;
+    border-right: 1px solid $border-color;
     background-color: $card-bg;
-    padding: 8px 14px;
-    font-size: 13px;
+    padding: 5px 11px;
+    font-size: 12.5px;
     font-weight: 500;
     color: $text-color;
     cursor: pointer;
+
+    &:last-child {
+      border-right: none;
+    }
 
     &.active {
       background-color: $primary-color;
@@ -146,17 +177,18 @@
 }
 
 .btn-outline {
-  padding: 8px 14px;
+  padding: 5px 12px;
   border-radius: 4px;
-  border: 1px solid $primary-color;
-  background-color: transparent;
-  color: $primary-color;
-  font-size: 13px;
-  font-weight: 600;
+  border: 1px solid $border-color;
+  background-color: $card-bg;
+  color: $text-dark;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background-color: $primary-soft;
+    border-color: $primary-color;
+    background-color: $gray-secondary-bg;
   }
 
   &:disabled {
@@ -165,48 +197,58 @@
   }
 }
 
-.alerts-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.table-wrap {
+  overflow-x: auto;
 }
 
-.alert-item {
-  border: 1px solid $border-color;
-  border-radius: 4px;
-  padding: 14px 16px;
-  background-color: $card-bg;
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
 
-  &.paused {
+  th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: $text-muted;
     background-color: $gray-secondary-bg;
-    opacity: 0.85;
+    padding: 9px 16px;
+    border-bottom: 1px solid $border-color;
   }
 
-  &.hit {
-    border-color: $primary-color;
-    background-color: $primary-soft;
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid $border-color;
+    color: $text-dark;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background-color: $gray-secondary-bg;
+  }
+
+  .right {
+    text-align: right;
   }
 }
 
-.alert-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 10px;
+.alert-item.paused {
+  opacity: 0.72;
 }
 
-.alert-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.alert-item.hit {
+  background-color: $primary-soft;
+}
 
-  strong {
-    font-size: 1.05rem;
-    color: $secondary-color;
-  }
+.ticker-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  color: $secondary-color;
 }
 
 .badge {
@@ -224,26 +266,48 @@
     background-color: $warning-soft;
     color: $warning-color;
   }
+}
 
-  &.paused-badge {
-    background-color: $muted-badge-bg;
-    color: $text-color;
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    background-color: currentColor;
   }
 
-  &.hit-badge {
+  &.status-active {
+    background-color: $primary-soft;
+    color: $secondary-color;
+  }
+
+  &.status-hit {
     background-color: $primary-color;
     color: #ffffff;
+  }
+
+  &.status-paused {
+    background-color: $muted-badge-bg;
+    color: $text-muted;
   }
 }
 
 .alert-actions {
-  display: flex;
-  gap: 8px;
+  display: inline-flex;
+  gap: 6px;
 }
 
 .btn-sm,
 .btn-sm-danger {
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
@@ -269,31 +333,9 @@
   }
 }
 
-.alert-values {
-  display: flex;
-  gap: 28px;
-  flex-wrap: wrap;
-
-  div {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .label {
-    font-size: 12px;
-    color: $text-muted;
-  }
-
-  strong {
-    font-size: 14.5px;
-    color: $text-dark;
-  }
-
-  .muted {
-    font-size: 13px;
-    color: $text-muted;
-  }
+.muted {
+  color: $text-muted;
+  font-size: 12.5px;
 }
 
 .positive {
@@ -308,5 +350,5 @@
   text-align: center;
   padding: 28px;
   color: $text-muted;
-  font-size: 14px;
+  font-size: 13.5px;
 }
