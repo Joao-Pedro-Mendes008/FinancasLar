@@ -1,0 +1,215 @@
+<section class="transacoes-page">
+  <div class="page-header">
+    <div>
+      <h1>Transações</h1>
+      <p class="subtitle">Registre entradas e despesas do lar e acompanhe por período.</p>
+    </div>
+  </div>
+
+  <div class="card form-card">
+    <h2>Nova transação</h2>
+    <form [formGroup]="form" (ngSubmit)="criarTransacao()" class="tx-form">
+      <div class="field span-2">
+        <label for="descricao">Descrição</label>
+        <input
+          id="descricao"
+          type="text"
+          formControlName="descricao"
+          placeholder="ex. Supermercado do mês, Salário..."
+          maxlength="150"
+        />
+      </div>
+
+      <div class="field">
+        <label for="valor">Valor (R$)</label>
+        <input
+          id="valor"
+          type="number"
+          step="0.01"
+          min="0.01"
+          formControlName="valor"
+          placeholder="0,00"
+        />
+      </div>
+
+      <div class="field">
+        <label for="dataOcorrencia">Data</label>
+        <input id="dataOcorrencia" type="date" formControlName="dataOcorrencia" />
+      </div>
+
+      <div class="field">
+        <label for="tipo">Tipo</label>
+        <select id="tipo" formControlName="tipo">
+          <option value="Despesa">Despesa</option>
+          <option value="Receita">Receita</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="categoria">Categoria</label>
+        <input
+          id="categoria"
+          type="text"
+          formControlName="categoria"
+          list="categorias-list"
+          placeholder="ex. Moradia"
+          maxlength="50"
+        />
+        <datalist id="categorias-list">
+          @for (cat of categoriasSugeridas; track cat) {
+            <option [value]="cat"></option>
+          }
+        </datalist>
+      </div>
+
+      <div class="field action-field">
+        <button type="submit" class="btn-primary" [disabled]="form.invalid || salvando()">
+          {{ salvando() ? 'Salvando...' : 'Adicionar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="filters-bar">
+      <div class="period-group">
+        <div class="mini-field">
+          <label for="inicio">De</label>
+          <input
+            id="inicio"
+            type="date"
+            [value]="inicioFiltro()"
+            (input)="inicioFiltro.set($any($event.target).value)"
+          />
+        </div>
+        <div class="mini-field">
+          <label for="fim">Até</label>
+          <input
+            id="fim"
+            type="date"
+            [value]="fimFiltro()"
+            (input)="fimFiltro.set($any($event.target).value)"
+          />
+        </div>
+        <button type="button" class="btn-outline" (click)="buscarTransacoes()">Filtrar</button>
+        <button type="button" class="btn-outline" (click)="filtrarMesAtual()">Este mês</button>
+        @if (inicioFiltro() || fimFiltro()) {
+          <button type="button" class="btn-text" (click)="limparPeriodo()">Limpar</button>
+        }
+      </div>
+
+      <div class="quick-filter-group">
+        <div class="type-pills">
+          <button
+            type="button"
+            [class.active]="filtroTipo() === 'Todas'"
+            (click)="filtroTipo.set('Todas')"
+          >
+            Todas
+          </button>
+          <button
+            type="button"
+            [class.active]="filtroTipo() === 'Receita'"
+            (click)="filtroTipo.set('Receita')"
+          >
+            Receitas
+          </button>
+          <button
+            type="button"
+            [class.active]="filtroTipo() === 'Despesa'"
+            (click)="filtroTipo.set('Despesa')"
+          >
+            Despesas
+          </button>
+        </div>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Buscar descrição ou categoria..."
+          [value]="busca()"
+          (input)="busca.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="totals-strip">
+      <div>
+        <span>Receitas:</span>
+        <strong class="positive">{{ totalReceitas() | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+      </div>
+      <div>
+        <span>Despesas:</span>
+        <strong class="negative">{{ totalDespesas() | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+      </div>
+      <div>
+        <span>Saldo:</span>
+        <strong [class.positive]="saldoPeriodo() >= 0" [class.negative]="saldoPeriodo() < 0">
+          {{ saldoPeriodo() | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </strong>
+      </div>
+    </div>
+
+    @if (carregando()) {
+      <p class="empty-state">Carregando transações...</p>
+    } @else if (transacoesFiltradas().length === 0) {
+      <p class="empty-state">Nenhuma transação encontrada para os filtros selecionados.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Descrição</th>
+              <th>Categoria</th>
+              <th>Tipo</th>
+              <th class="right">Valor</th>
+              <th class="right">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (t of transacoesFiltradas(); track t.id) {
+              <tr>
+                <td>{{ t.dataOcorrencia | date: 'dd/MM/yyyy' }}</td>
+                <td class="desc-cell">{{ t.descricao }}</td>
+                <td><span class="cat-tag">{{ t.categoria }}</span></td>
+                <td>
+                  <span
+                    class="tipo-badge"
+                    [class.receita]="t.tipo === 'Receita'"
+                    [class.despesa]="t.tipo === 'Despesa'"
+                  >
+                    {{ t.tipo }}
+                  </span>
+                </td>
+                <td
+                  class="right amount-cell"
+                  [class.positive]="t.tipo === 'Receita'"
+                  [class.negative]="t.tipo === 'Despesa'"
+                >
+                  {{ t.tipo === 'Receita' ? '+' : '-' }}
+                  {{ t.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                </td>
+                <td class="right">
+                  @if (confirmandoId() === t.id) {
+                    <div class="confirm-actions">
+                      <button type="button" class="btn-danger-sm" (click)="excluir(t.id)">
+                        Confirmar
+                      </button>
+                      <button type="button" class="btn-text" (click)="cancelarConfirmacao()">
+                        Não
+                      </button>
+                    </div>
+                  } @else {
+                    <button type="button" class="btn-delete" (click)="pedirConfirmacao(t.id)">
+                      Excluir
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

@@ -34,22 +34,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        String token = authHeader.substring(7);
+        String token = authHeader.substring(7).trim();
 
-        if (jwtService.tokenValido(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-            String email = jwtService.extrairEmail(token);
+        try {
+            if (!token.isEmpty() && jwtService.tokenValido(token)
+                    && SecurityContextHolder.getContext().getAuthentication() == null) {
+                String email = jwtService.extrairEmail(token);
 
-            usuarioRepository.findByEmail(email).ifPresent(usuario -> {
-                if (!Boolean.TRUE.equals(usuario.getBloqueado())) {
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            usuario,
-                            null,
-                            Collections.emptyList()
-                    );
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                }
-            });
+                usuarioRepository.findByEmail(email).ifPresent(usuario -> {
+                    if (!Boolean.TRUE.equals(usuario.getBloqueado())) {
+                        UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                                usuario,
+                                null,
+                                Collections.emptyList()
+                        );
+                        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authToken);
+                    }
+                });
+            }
+        } catch (Exception ignored) {
+            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);

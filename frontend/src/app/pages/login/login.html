@@ -1,30 +1,41 @@
-<app-default-login-layout 
-    title="Entre com a sua conta!"
-    primaryBtnText="Entrar" 
-    secondaryBtnText="Criar conta" 
-    (submit)="submit()"
-    (navigate)="navigate()"
-    [disablePrimaryBtn]="!loginForm.valid"
+<app-default-login-layout
+  title="Entre com a sua conta!"
+  [primaryBtnText]="carregando ? 'Entrando...' : 'Entrar'"
+  secondaryBtnText="Criar conta"
+  (submit)="submit()"
+  (navigate)="navigate()"
+  [disablePrimaryBtn]="!loginForm.valid || carregando"
+>
+  <form [formGroup]="loginForm" (ngSubmit)="submit()">
+    <app-primary-input
+      type="email"
+      inputName="email"
+      formControlName="email"
+      label="Email"
+      placeholder="ex. fulano@gmail.com"
     >
-    <form [formGroup]="loginForm">
-        <app-primary-input
-            type="email"
-            inputName="email"
-            formControlName="email"
-            label="Email"
-            placeholder="ex. fulano@gmail.com">
-            <img src="/svg/mail-icon.svg" alt="ícone de email" class="input-icon">
-        </app-primary-input>
-        <app-primary-input
-            type="password"
-            inputName="password"
-            formControlName="password"
-            label="Senha"
-            placeholder="sua senha">
-            <img src="/svg/lock-icon.svg" alt="ícone de senha" class="input-icon">
-        </app-primary-input>
-        <span class="forgot-password">Esqueceu a senha?</span>
+      <img src="/svg/mail-icon.svg" alt="ícone de email" class="input-icon" />
+    </app-primary-input>
 
-    </form>
+    <app-primary-input
+      type="password"
+      inputName="password"
+      formControlName="password"
+      label="Senha"
+      placeholder="sua senha"
+    >
+      <img src="/svg/lock-icon.svg" alt="ícone de senha" class="input-icon" />
+    </app-primary-input>
 
+    <button type="button" class="forgot-password" (click)="alternarAjudaSenha()">
+      Esqueceu a senha?
+    </button>
+
+    @if (mostrarAjudaSenha) {
+      <p class="help-box">
+        Por segurança, a conta é bloqueada após 5 tentativas incorretas. Caso precise desbloquear ou
+        redefinir sua senha, entre em contato com o suporte ou crie uma nova conta.
+      </p>
+    }
+  </form>
 </app-default-login-layout>

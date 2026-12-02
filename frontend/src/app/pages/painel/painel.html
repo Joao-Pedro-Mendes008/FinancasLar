@@ -1,0 +1,210 @@
+<section class="painel-page">
+  <div class="page-header">
+    <div>
+      <h1>Olá, {{ authService.primeiroNome() || 'bem-vindo' }}!</h1>
+      <p class="subtitle">Acompanhe o resumo das suas finanças domésticas e alertas de mercado.</p>
+    </div>
+    <div class="quick-actions">
+      <a routerLink="/transacoes" class="btn-primary">+ Nova transação</a>
+      <a routerLink="/alertas" class="btn-secondary">+ Novo alerta</a>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <div class="card loading-box">Carregando seus dados financeiros...</div>
+  } @else {
+    <div class="summary-grid">
+      <div class="card summary-card">
+        <span class="card-label">Saldo atual</span>
+        <strong
+          class="card-value"
+          [class.positive]="saldoAtual() >= 0"
+          [class.negative]="saldoAtual() < 0"
+        >
+          {{ saldoAtual() | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </strong>
+        <span class="card-note">Baseado em {{ transacoes().length }} lançamentos</span>
+      </div>
+
+      <div class="card summary-card">
+        <span class="card-label">Total de receitas</span>
+        <strong class="card-value positive">
+          {{ totalReceitas() | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </strong>
+        <span class="card-note">Entradas registradas</span>
+      </div>
+
+      <div class="card summary-card">
+        <span class="card-label">Total de despesas</span>
+        <strong class="card-value negative">
+          {{ totalDespesas() | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </strong>
+        <span class="card-note">Saídas registradas</span>
+      </div>
+
+      <div class="card summary-card">
+        <span class="card-label">Score de crédito</span>
+        <strong class="card-value score-text">
+          {{ authService.usuario()?.scoreCredito ?? 0 }}
+          <small>/ 1000</small>
+        </strong>
+        <span class="card-note">
+          Faixa: <b>{{ classificacaoScore() }}</b> ·
+          <a routerLink="/perfil" class="inline-link">Ajustar</a>
+        </span>
+      </div>
+    </div>
+
+    <div class="card market-strip">
+      <div class="section-top">
+        <div>
+          <h2>Indicadores de Mercado (tempo real)</h2>
+          <p class="section-sub">Câmbio via AwesomeAPI e taxas básicas via BrasilAPI</p>
+        </div>
+        <button
+          type="button"
+          class="btn-link"
+          (click)="atualizarMercado()"
+          [disabled]="carregandoMercado()"
+        >
+          {{ carregandoMercado() ? 'Atualizando...' : 'Atualizar' }}
+        </button>
+      </div>
+
+      @if (resumoMercado() && resumoMercado()!.disponivel) {
+        <div class="market-items">
+          @for (moeda of resumoMercado()!.moedas; track moeda.codigo) {
+            <div class="market-pill">
+              <span class="pill-label">{{ moeda.codigo }}/BRL</span>
+              <strong>{{ moeda.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+              @if (moeda.variacaoPercentual !== null) {
+                <span
+                  class="pill-var"
+                  [class.positive]="moeda.variacaoPercentual >= 0"
+                  [class.negative]="moeda.variacaoPercentual < 0"
+                >
+                  {{ moeda.variacaoPercentual >= 0 ? '+' : '' }}{{ moeda.variacaoPercentual | number: '1.2-2' }}%
+                </span>
+              }
+            </div>
+          }
+          @for (taxa of resumoMercado()!.taxas; track taxa.nome) {
+            <div class="market-pill">
+              <span class="pill-label">{{ taxa.nome }}</span>
+              <strong>{{ taxa.valor | number: '1.2-2' }}% a.a.</strong>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="muted-msg">Indicadores externos temporariamente indisponíveis.</p>
+      }
+    </div>
+
+    <div class="content-grid">
+      <div class="card">
+        <div class="section-top">
+          <h2>Últimas transações</h2>
+          <a routerLink="/transacoes" class="inline-link">Ver todas</a>
+        </div>
+
+        @if (transacoes().length > 0) {
+          <div class="ratio-box">
+            <div class="ratio-labels">
+              <span>Receitas ({{ percentualReceitas() }}%)</span>
+              <span>Despesas ({{ 100 - percentualReceitas() }}%)</span>
+            </div>
+            <div class="ratio-bar">
+              <div class="ratio-fill" [style.width.%]="percentualReceitas()"></div>
+            </div>
+          </div>
+
+          <ul class="simple-list">
+            @for (t of ultimasTransacoes(); track t.id) {
+              <li>
+                <div class="item-main">
+                  <strong>{{ t.descricao }}</strong>
+                  <span>{{ t.categoria }} · {{ t.dataOcorrencia | date: 'dd/MM/yyyy' }}</span>
+                </div>
+                <span
+                  class="item-amount"
+                  [class.positive]="t.tipo === 'Receita'"
+                  [class.negative]="t.tipo === 'Despesa'"
+                >
+                  {{ t.tipo === 'Receita' ? '+' : '-' }}
+                  {{ t.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                </span>
+              </li>
+            }
+          </ul>
+
+          @if (principaisCategoriasDespesa().length > 0) {
+            <div class="categories-box">
+              <h3>Maiores categorias de despesa</h3>
+              @for (cat of principaisCategoriasDespesa(); track cat.categoria) {
+                <div class="cat-row">
+                  <div class="cat-head">
+                    <span>{{ cat.categoria }}</span>
+                    <span>
+                      {{ cat.valor | currency: 'BRL' : 'symbol' : '1.2-2' }} ({{ cat.percentual }}%)
+                    </span>
+                  </div>
+                  <div class="cat-track">
+                    <div class="cat-fill" [style.width.%]="cat.percentual"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        } @else {
+          <p class="empty-msg">
+            Você ainda não cadastrou nenhuma transação.
+            <a routerLink="/transacoes" class="inline-link">Adicionar a primeira</a>
+          </p>
+        }
+      </div>
+
+      <div class="card">
+        <div class="section-top">
+          <h2>Alertas de mercado ativos</h2>
+          <a routerLink="/alertas" class="inline-link">Gerenciar</a>
+        </div>
+
+        @if (alertas().length > 0) {
+          <ul class="simple-list">
+            @for (alerta of alertas().slice(0, 5); track alerta.id) {
+              <li>
+                <div class="item-main">
+                  <div class="ticker-row">
+                    <strong>{{ alerta.ticker }}</strong>
+                    <span
+                      class="badge"
+                      [class.badge-compra]="alerta.intencao === 'Compra'"
+                      [class.badge-venda]="alerta.intencao === 'Venda'"
+                    >
+                      {{ alerta.intencao }}
+                    </span>
+                    @if (alertaAtingido(alerta)) {
+                      <span class="badge badge-hit">Alvo atingido</span>
+                    }
+                  </div>
+                  <span>
+                    Alvo: {{ alerta.precoAlvo | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                    @if (cotacoes()[alerta.ticker]?.disponivel) {
+                      · Atual:
+                      {{ cotacoes()[alerta.ticker].precoAtual | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                    }
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-msg">
+            Nenhum alerta ativo no momento.
+            <a routerLink="/alertas" class="inline-link">Criar alerta de ativo</a>
+          </p>
+        }
+      </div>
+    </div>
+  }
+</section>

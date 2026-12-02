@@ -70,9 +70,14 @@ public class TransacaoController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim
     ) {
-        List<Transacao> lista = (inicio != null && fim != null)
-                ? transacaoService.listarPorPeriodo(usuarioLogado.getId(), inicio, fim)
-                : transacaoService.listarPorUsuario(usuarioLogado.getId());
+        List<Transacao> lista;
+        if (inicio != null || fim != null) {
+            LocalDate dataInicio = inicio != null ? inicio : LocalDate.of(1900, 1, 1);
+            LocalDate dataFim = fim != null ? fim : LocalDate.of(2999, 12, 31);
+            lista = transacaoService.listarPorPeriodo(usuarioLogado.getId(), dataInicio, dataFim);
+        } else {
+            lista = transacaoService.listarPorUsuario(usuarioLogado.getId());
+        }
 
         List<TransacaoResponse> response = lista.stream()
                 .map(TransacaoResponse::fromEntity)

@@ -13,7 +13,7 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Integer> {
 
     List<Transacao> findByUsuarioIdAndTipo(Integer usuarioId, TipoTransacao tipo);
 
-    List<Transacao> findByUsuarioIdAndDataOcorrenciaBetween(
+    List<Transacao> findByUsuarioIdAndDataOcorrenciaBetweenOrderByDataOcorrenciaDesc(
             Integer usuarioId,
             LocalDate inicio,
             LocalDate fim

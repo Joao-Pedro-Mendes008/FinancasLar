@@ -1,16 +1,66 @@
-@import 'ngx-toastr/toastr';
+@use 'ngx-toastr/toastr';
+
+:root {
+  --primary-color: #699934;
+  --primary-hover: #588329;
+  --primary-soft: #eef5e6;
+  --secondary-color: #293D09;
+  --text-color: #555555;
+  --text-dark: #252b1e;
+  --text-muted: #777777;
+  --gray-background: #EEEEEE;
+  --gray-secondary-bg: #F1F3F6;
+  --border-color: #d6dbd2;
+  --border-input: #dfe3e8;
+  --card-bg: #FFFFFF;
+  --danger-color: #b84238;
+  --danger-soft: #fbeceb;
+  --danger-border: #e0c7c5;
+  --warning-color: #a87018;
+  --warning-soft: #fcf4e4;
+  --muted-badge-bg: #e4e7ec;
+}
+
+html.dark-theme {
+  --primary-color: #77ad3d;
+  --primary-hover: #86be4a;
+  --primary-soft: #27341b;
+  --secondary-color: #b7d393;
+  --text-color: #c5cbc1;
+  --text-dark: #eef2eb;
+  --text-muted: #98a193;
+  --gray-background: #151814;
+  --gray-secondary-bg: #262c24;
+  --border-color: #31392d;
+  --border-input: #384134;
+  --card-bg: #1d221b;
+  --danger-color: #e07067;
+  --danger-soft: #3a2120;
+  --danger-border: #5a3331;
+  --warning-color: #e2a94b;
+  --warning-soft: #362c1a;
+  --muted-badge-bg: #2f362c;
+}
 
 * {
-    font-family: "Poppins", sans-serif;
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 html, body {
-    height: 100%;
+  min-height: 100%;
+  background-color: var(--gray-background);
+  color: var(--text-color);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-body {
-  min-height: 100vh;
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
 }

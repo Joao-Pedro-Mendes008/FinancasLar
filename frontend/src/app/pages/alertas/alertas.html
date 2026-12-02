@@ -1,0 +1,159 @@
+<section class="alertas-page">
+  <div class="page-header">
+    <div>
+      <h1>Alertas de Mercado</h1>
+      <p class="subtitle">Defina preços-alvo para ativos da B3 e acompanhe a cotação atual.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Novo alerta</h2>
+    <form [formGroup]="form" (ngSubmit)="criarAlerta()" class="alerta-form">
+      <div class="field">
+        <label for="ticker">Ticker (4 a 6 caracteres)</label>
+        <input
+          id="ticker"
+          type="text"
+          formControlName="ticker"
+          placeholder="ex. PETR4"
+          maxlength="6"
+          style="text-transform: uppercase"
+        />
+      </div>
+
+      <div class="field">
+        <label for="precoAlvo">Preço alvo (R$)</label>
+        <input
+          id="precoAlvo"
+          type="number"
+          step="0.01"
+          min="0.01"
+          formControlName="precoAlvo"
+          placeholder="0,00"
+        />
+      </div>
+
+      <div class="field">
+        <label for="intencao">Intenção</label>
+        <select id="intencao" formControlName="intencao">
+          <option value="Compra">Compra (avisar quando cair até)</option>
+          <option value="Venda">Venda (avisar quando subir até)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <button type="submit" class="btn-primary" [disabled]="form.invalid || salvando()">
+          {{ salvando() ? 'Criando...' : 'Criar alerta' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="chips-row">
+      <span>Atalhos com cotação gratuita ao vivo:</span>
+      @for (tk of tickersPopulares; track tk) {
+        <button type="button" class="ticker-chip" (click)="selecionarTicker(tk)">{{ tk }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="list-toolbar">
+      <div class="type-pills">
+        <button
+          type="button"
+          [class.active]="apenasAtivos()"
+          (click)="alternarFiltro(true)"
+        >
+          Somente ativos
+        </button>
+        <button
+          type="button"
+          [class.active]="!apenasAtivos()"
+          (click)="alternarFiltro(false)"
+        >
+          Todos (ativos e pausados)
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn-outline"
+        (click)="buscarCotacoes()"
+        [disabled]="atualizandoCotacoes() || alertas().length === 0"
+      >
+        {{ atualizandoCotacoes() ? 'Consultando...' : 'Atualizar cotações' }}
+      </button>
+    </div>
+
+    @if (carregando()) {
+      <p class="empty-state">Carregando alertas...</p>
+    } @else if (alertas().length === 0) {
+      <p class="empty-state">Nenhum alerta encontrado neste filtro.</p>
+    } @else {
+      <div class="alerts-grid">
+        @for (alerta of alertas(); track alerta.id) {
+          <div class="alert-item" [class.paused]="!alerta.ativo" [class.hit]="alertaAtingido(alerta)">
+            <div class="alert-top">
+              <div class="alert-title">
+                <strong>{{ alerta.ticker }}</strong>
+                <span
+                  class="badge"
+                  [class.compra]="alerta.intencao === 'Compra'"
+                  [class.venda]="alerta.intencao === 'Venda'"
+                >
+                  {{ alerta.intencao }}
+                </span>
+                @if (!alerta.ativo) {
+                  <span class="badge paused-badge">Pausado</span>
+                }
+                @if (alertaAtingido(alerta)) {
+                  <span class="badge hit-badge">Alvo atingido!</span>
+                }
+              </div>
+              <div class="alert-actions">
+                <button type="button" class="btn-sm" (click)="alternarStatus(alerta)">
+                  {{ alerta.ativo ? 'Pausar' : 'Reativar' }}
+                </button>
+                <button type="button" class="btn-sm-danger" (click)="excluir(alerta.id)">
+                  Excluir
+                </button>
+              </div>
+            </div>
+
+            <div class="alert-values">
+              <div>
+                <span class="label">Preço alvo</span>
+                <strong>{{ alerta.precoAlvo | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+              </div>
+
+              @if (cotacoes()[alerta.ticker]; as cot) {
+                @if (cot.disponivel && cot.precoAtual !== null) {
+                  <div>
+                    <span class="label">Cotação atual</span>
+                    <strong>{{ cot.precoAtual | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
+                  </div>
+                  @if (cot.variacaoPercentual !== null) {
+                    <div>
+                      <span class="label">Variação dia</span>
+                      <strong
+                        [class.positive]="cot.variacaoPercentual >= 0"
+                        [class.negative]="cot.variacaoPercentual < 0"
+                      >
+                        {{ cot.variacaoPercentual >= 0 ? '+' : '' }}{{ cot.variacaoPercentual | number: '1.2-2' }}%
+                      </strong>
+                    </div>
+                  }
+                } @else {
+                  <div>
+                    <span class="label">Cotação atual</span>
+                    <span class="muted">Indisponível no plano gratuito</span>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

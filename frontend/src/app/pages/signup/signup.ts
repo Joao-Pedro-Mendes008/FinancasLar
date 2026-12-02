@@ -1,55 +1,88 @@
 import { Component } from '@angular/core';
-import { DefaultLoginLayout } from '../../components/default-login-layout/default-login-layout';
-import { FormGroup, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { PrimaryInput } from '../../components/primary-input/primary-input';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
-import { LoginService } from '../../services/loginService';
 import { ToastrService } from 'ngx-toastr';
+import { DefaultLoginLayout } from '../../components/default-login-layout/default-login-layout';
+import { PrimaryInput } from '../../components/primary-input/primary-input';
+import { AuthService } from '../../services/auth.service';
 
-interface SignupForm {
-  name: FormControl,
-  email: FormControl,
-  password: FormControl,
-  passwordConfirm: FormControl
+function senhasCoincidem(group: AbstractControl): ValidationErrors | null {
+  const senha = group.get('password')?.value;
+  const confirmacao = group.get('passwordConfirm')?.value;
+  if (!senha || !confirmacao) {
+    return null;
+  }
+  return senha === confirmacao ? null : { senhasDiferentes: true };
 }
 
 @Component({
-  imports: [
-    DefaultLoginLayout,
-    ReactiveFormsModule,
-    PrimaryInput
-  ],
-  providers: [
-    LoginService
-  ],
+  imports: [DefaultLoginLayout, ReactiveFormsModule, PrimaryInput],
   selector: 'app-signup',
   styleUrl: './signup.scss',
   templateUrl: './signup.html',
 })
 export class Signup {
-  signupForm!: FormGroup;
+  signupForm: FormGroup;
+  carregando = false;
 
   constructor(
     private router: Router,
-    private loginService: LoginService,
-    private toastService: ToastrService
+    private authService: AuthService,
+    private toastService: ToastrService,
   ) {
-    this.signupForm = new FormGroup({
-      name: new FormControl('', [Validators.required, Validators.minLength(3)]),
-      email: new FormControl('', [Validators.required, Validators.email]),
-      password: new FormControl('', [Validators.required, Validators.minLength(6)]),
-      passwordConfirm: new FormControl('', [Validators.required, Validators.minLength(6)])
+    this.signupForm = new FormGroup(
+      {
+        name: new FormControl('', [
+          Validators.required,
+          Validators.minLength(2),
+          Validators.maxLength(100),
+        ]),
+        email: new FormControl('', [Validators.required, Validators.email]),
+        password: new FormControl('', [
+          Validators.required,
+          Validators.minLength(6),
+          Validators.maxLength(72),
+        ]),
+        passwordConfirm: new FormControl('', [Validators.required, Validators.minLength(6)]),
+      },
+      { validators: senhasCoincidem },
+    );
+  }
+
+  submit(): void {
+    if (this.signupForm.invalid || this.carregando) {
+      return;
+    }
+
+    this.carregando = true;
+    const { name, email, password } = this.signupForm.value;
+
+    this.authService.registrar(name, email, password).subscribe({
+      next: () => {
+        this.carregando = false;
+        this.toastService.success('Conta criada com sucesso! Faça seu login.');
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.carregando = false;
+        const msg =
+          err?.error?.message ||
+          (err?.status === 0
+            ? 'Não foi possível conectar ao servidor.'
+            : 'Não foi possível criar a conta. Verifique os dados.');
+        this.toastService.error(msg);
+      },
     });
   }
 
-  submit() {
-    this.loginService.login(this.signupForm.value.email, this.signupForm.value.password).subscribe({
-      next: () => this.toastService.success("Login feito com sucesso"),
-      error: () => this.toastService.error("Erro inesperado! Tente novamente mais tarde")
-    })
-  }
-
-  navigate() {
-    this.router.navigate(["/login"])
+  navigate(): void {
+    this.router.navigate(['/login']);
   }
 }

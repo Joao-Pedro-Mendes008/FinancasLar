@@ -1,0 +1,322 @@
+@use '../../../styles/variables.scss' as *;
+
+.transacoes-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page-header h1 {
+  color: $secondary-color;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: $text-color;
+  font-size: 14px;
+}
+
+.card {
+  background-color: $card-bg;
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  padding: 15px 16px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: $secondary-color;
+    margin-bottom: 12px;
+  }
+}
+
+.tx-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  align-items: end;
+
+  .span-2 {
+    grid-column: span 2;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: $text-dark;
+  }
+
+  input,
+  select {
+    background-color: $gray-secondary-bg;
+    border: 1px solid $border-input;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: $text-dark;
+    outline: none;
+
+    &:focus {
+      border-color: $primary-color;
+    }
+  }
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: none;
+  background-color: $primary-color;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: $primary-hover;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.filters-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.period-group,
+.quick-filter-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-size: 12px;
+    color: $text-color;
+  }
+
+  input {
+    background-color: $gray-secondary-bg;
+    border: 1px solid $border-input;
+    color: $text-dark;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+
+.btn-outline {
+  padding: 8px 13px;
+  border-radius: 6px;
+  border: 1px solid $primary-color;
+  background-color: transparent;
+  color: $primary-color;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $primary-soft;
+  }
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: $secondary-color;
+  text-decoration: underline;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px 4px;
+}
+
+.type-pills {
+  display: flex;
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  overflow: hidden;
+
+  button {
+    border: none;
+    background-color: $card-bg;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $text-color;
+    cursor: pointer;
+
+    &.active {
+      background-color: $primary-color;
+      color: #ffffff;
+      font-weight: 600;
+    }
+  }
+}
+
+.search-input {
+  background-color: $gray-secondary-bg;
+  border: 1px solid $border-input;
+  color: $text-dark;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  min-width: 210px;
+  outline: none;
+
+  &:focus {
+    border-color: $primary-color;
+  }
+}
+
+.totals-strip {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  background-color: $gray-secondary-bg;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+
+  span {
+    margin-right: 6px;
+    color: $text-color;
+  }
+}
+
+.positive {
+  color: $primary-color;
+}
+
+.negative {
+  color: $danger-color;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th {
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $text-color;
+    padding: 10px 12px;
+    border-bottom: 2px solid $gray-background;
+  }
+
+  td {
+    padding: 12px;
+    border-bottom: 1px solid $gray-background;
+    color: $text-dark;
+  }
+
+  .right {
+    text-align: right;
+  }
+
+  .desc-cell {
+    font-weight: 500;
+  }
+
+  .amount-cell {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.cat-tag {
+  background-color: $gray-secondary-bg;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.tipo-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+
+  &.receita {
+    background-color: $primary-soft;
+    color: $secondary-color;
+  }
+
+  &.despesa {
+    background-color: $danger-soft;
+    color: $danger-color;
+  }
+}
+
+.btn-delete {
+  background: none;
+  border: 1px solid $danger-border;
+  color: $danger-color;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $danger-soft;
+  }
+}
+
+.confirm-actions {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-danger-sm {
+  background-color: $danger-color;
+  color: #ffffff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px;
+  color: $text-muted;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .tx-form .span-2 {
+    grid-column: span 1;
+  }
+}

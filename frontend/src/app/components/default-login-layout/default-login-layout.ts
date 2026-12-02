@@ -1,6 +1,5 @@
-import { Component, Output } from '@angular/core';
-import { Input } from '@angular/core';
-import { EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   imports: [],
@@ -9,19 +8,20 @@ import { EventEmitter } from '@angular/core';
   templateUrl: './default-login-layout.html',
 })
 export class DefaultLoginLayout {
+  readonly themeService = inject(ThemeService);
 
   @Input() title: string = '';
   @Input() primaryBtnText: string = '';
   @Input() secondaryBtnText: string = '';
-  @Input() disablePrimaryBtn: boolean = true
-  @Output("submit") onSubmit = new EventEmitter();
-  @Output("navigate") onNavigate = new EventEmitter();
+  @Input() disablePrimaryBtn: boolean = true;
+  @Output('submit') onSubmit = new EventEmitter();
+  @Output('navigate') onNavigate = new EventEmitter();
 
-  submit() {
+  submit(): void {
     this.onSubmit.emit();
   }
 
-  navigate() {
+  navigate(): void {
     this.onNavigate.emit();
   }
 }

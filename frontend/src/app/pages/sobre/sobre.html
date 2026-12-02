@@ -1,0 +1,32 @@
+<section class="sobre-page">
+  <div class="page-header">
+    <div>
+      <h1>Sobre nós</h1>
+      <p class="subtitle">
+        Conheça os integrantes responsáveis pelo desenvolvimento e organização do FinançasLar.
+      </p>
+    </div>
+    <a routerLink="/painel" class="btn-secondary">Voltar ao painel</a>
+  </div>
+
+  <div class="card intro-card">
+    <h2>O projeto</h2>
+    <p>
+      O <strong>FinançasLar</strong> nasceu com a proposta de oferecer um controle financeiro
+      residencial direto, stateless e acessível, reunindo lançamentos de receitas e despesas,
+      acompanhamento do score de crédito e alertas de ativos da bolsa com indicadores de mercado.
+    </p>
+  </div>
+
+  <div class="team-grid">
+    @for (membro of integrantes; track membro.nome) {
+      <div class="card member-card">
+        <div class="avatar">{{ membro.iniciais }}</div>
+        <div class="member-info">
+          <h3>{{ membro.nome }}</h3>
+          <span class="role-badge">{{ membro.funcao }}</span>
+        </div>
+      </div>
+    }
+  </div>
+</section>

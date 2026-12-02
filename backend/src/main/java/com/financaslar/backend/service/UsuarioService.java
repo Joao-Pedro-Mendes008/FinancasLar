@@ -9,22 +9,43 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.regex.Pattern;
+
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
+
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public Usuario registrar(String nome, String email, String senhaPura) {
-        if (usuarioRepository.existsByEmail(email)) {
+        String nomeLimpo = nome == null ? "" : nome.trim();
+        String emailNormalizado = email == null ? "" : email.trim().toLowerCase();
+
+        if (nomeLimpo.length() < 2 || nomeLimpo.length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O nome deve ter entre 2 e 100 caracteres.");
+        }
+        if (emailNormalizado.isEmpty() || emailNormalizado.length() > 150
+                || !EMAIL_PATTERN.matcher(emailNormalizado).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail inválido.");
+        }
+        if (senhaPura == null || senhaPura.length() < 6 || senhaPura.length() > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A senha deve ter entre 6 e 72 caracteres.");
+        }
+
+        if (usuarioRepository.existsByEmail(emailNormalizado)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "E-mail já cadastrado.");
         }
 
         Usuario usuario = Usuario.builder()
-                .nome(nome)
-                .email(email.trim().toLowerCase())
+                .nome(nomeLimpo)
+                .email(emailNormalizado)
                 .senhaHash(passwordEncoder.encode(senhaPura))
                 .build();
 
@@ -40,7 +61,8 @@ public class UsuarioService {
     @Transactional
     public Usuario atualizarScoreCredito(Integer usuarioId, Integer novoScore) {
         if (novoScore == null || novoScore < 0 || novoScore > 1000) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O score de crédito deve estar entre 0 e 1000.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O score de crédito deve estar entre 0 e 1000.");
         }
 
         Usuario usuario = buscarPorId(usuarioId);
@@ -50,7 +72,11 @@ public class UsuarioService {
 
     @Transactional
     public void registrarFalhaLogin(String email) {
-        usuarioRepository.findByEmail(email).ifPresent(usuario -> {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        String emailNormalizado = email.trim().toLowerCase();
+        usuarioRepository.findByEmail(emailNormalizado).ifPresent(usuario -> {
             int tentativas = usuario.getTentativasLogin() + 1;
             usuario.setTentativasLogin(tentativas);
             if (tentativas >= 5) {

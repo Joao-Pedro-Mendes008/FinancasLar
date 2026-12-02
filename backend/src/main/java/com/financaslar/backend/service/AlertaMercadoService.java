@@ -12,10 +12,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 public class AlertaMercadoService {
+
+    private static final Pattern TICKER_PATTERN = Pattern.compile("^[A-Z0-9]{4,6}$");
 
     private final AlertaMercadoRepository alertaMercadoRepository;
     private final UsuarioService usuarioService;
@@ -23,12 +26,19 @@ public class AlertaMercadoService {
     @Transactional
     public AlertaMercado criar(Integer usuarioId, String ticker, BigDecimal precoAlvo, IntencaoAlerta intencao) {
         String tickerFormatado = ticker == null ? "" : ticker.trim().toUpperCase();
-        if (tickerFormatado.length() < 4 || tickerFormatado.length() > 6) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O ticker deve ter entre 4 e 6 caracteres.");
+        if (!TICKER_PATTERN.matcher(tickerFormatado).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O ticker deve ter entre 4 e 6 caracteres alfanuméricos (ex: PETR4).");
         }
 
         if (precoAlvo == null || precoAlvo.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O preço alvo deve ser maior que zero.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O preço alvo deve ser maior que zero.");
+        }
+
+        if (intencao == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A intenção do alerta (Compra ou Venda) é obrigatória.");
         }
 
         Usuario usuario = usuarioService.buscarPorId(usuarioId);
@@ -45,8 +55,10 @@ public class AlertaMercadoService {
     }
 
     @Transactional(readOnly = true)
-    public List<AlertaMercado> listarAtivosPorUsuario(Integer usuarioId) {
-        return alertaMercadoRepository.findByUsuarioIdAndAtivoTrue(usuarioId);
+    public List<AlertaMercado> listarPorUsuario(Integer usuarioId, boolean apenasAtivos) {
+        return apenasAtivos
+                ? alertaMercadoRepository.findByUsuarioIdAndAtivoTrueOrderByIdDesc(usuarioId)
+                : alertaMercadoRepository.findByUsuarioIdOrderByIdDesc(usuarioId);
     }
 
     @Transactional

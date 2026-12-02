@@ -1,0 +1,89 @@
+<div class="app-layout">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a routerLink="/painel" class="brand" (click)="fecharMenu()">
+        <img src="/images/Logo.png" alt="FinançasLar" class="brand-logo" />
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        (click)="alternarMenu()"
+        [attr.aria-expanded]="menuAberto()"
+        aria-label="Abrir menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-links" [class.open]="menuAberto()">
+        <a
+          routerLink="/painel"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="fecharMenu()"
+        >
+          Visão Geral
+        </a>
+        <a routerLink="/transacoes" routerLinkActive="active" (click)="fecharMenu()">
+          Transações
+        </a>
+        <a routerLink="/alertas" routerLinkActive="active" (click)="fecharMenu()">
+          Alertas de Mercado
+        </a>
+        <a routerLink="/perfil" routerLinkActive="active" (click)="fecharMenu()">
+          Perfil & Score
+        </a>
+
+        <div class="mobile-user-actions">
+          <span class="user-name">{{ authService.primeiroNome() || 'Minha conta' }}</span>
+          <div class="mobile-btns">
+            <button
+              type="button"
+              class="theme-toggle"
+              (click)="themeService.toggle()"
+              [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+            >
+              {{ themeService.isDark() ? 'Modo claro' : 'Modo escuro' }}
+            </button>
+            <button type="button" class="btn-logout" (click)="sair()">Sair</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="user-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          (click)="themeService.toggle()"
+          [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+          [title]="themeService.isDark() ? 'Mudar para modo claro' : 'Mudar para modo escuro'"
+        >
+          @if (themeService.isDark()) {
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          }
+        </button>
+        <span class="user-name">Olá, {{ authService.primeiroNome() || 'Usuário' }}</span>
+        <button type="button" class="btn-logout" (click)="sair()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    <span>FinançasLar · Onde suas finanças encontram um lar</span>
+    <span class="footer-sep">·</span>
+    <a routerLink="/sobre" class="footer-link">Sobre nós</a>
+  </footer>
+</div>

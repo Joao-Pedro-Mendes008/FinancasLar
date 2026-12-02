@@ -1,0 +1,85 @@
+<section class="perfil-page">
+  <div class="page-header">
+    <div>
+      <h1>Perfil & Score de Crédito</h1>
+      <p class="subtitle">Consulte seus dados cadastrais e mantenha seu score atualizado.</p>
+    </div>
+  </div>
+
+  <div class="perfil-grid">
+    <div class="card">
+      <h2>Dados da conta</h2>
+      @if (authService.usuario(); as u) {
+        <dl class="info-list">
+          <div>
+            <dt>Nome</dt>
+            <dd>{{ u.nome }}</dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd>{{ u.email }}</dd>
+          </div>
+          @if (u.criadoEm) {
+            <div>
+              <dt>Cadastro em</dt>
+              <dd>{{ u.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Modo de autenticação</dt>
+            <dd>Sessão stateless (JWT)</dd>
+          </div>
+        </dl>
+      }
+    </div>
+
+    <div class="card">
+      <h2>Score de Crédito</h2>
+
+      <div class="score-display">
+        <strong class="score-number">{{ scoreAtual() }}</strong>
+        <span class="score-max">/ 1000</span>
+        <span class="score-badge" [class]="faixaScore().classe">{{ faixaScore().nome }}</span>
+      </div>
+
+      <div class="score-bar-track">
+        <div
+          class="score-bar-fill"
+          [class]="faixaScore().classe"
+          [style.width.%]="scoreAtual() / 10"
+        ></div>
+      </div>
+
+      <div class="score-legend">
+        <span>0 · Baixo</span>
+        <span>301 · Regular</span>
+        <span>601 · Bom</span>
+        <span>801–1000 · Excelente</span>
+      </div>
+
+      <form [formGroup]="scoreForm" (ngSubmit)="salvarScore()" class="score-form">
+        <label for="scoreRange">Ajustar pontuação (0 a 1000)</label>
+        <div class="score-inputs">
+          <input
+            id="scoreRange"
+            type="range"
+            min="0"
+            max="1000"
+            [value]="scoreForm.get('scoreCredito')?.value"
+            (input)="atualizarInput($any($event.target).value)"
+          />
+          <input
+            type="number"
+            min="0"
+            max="1000"
+            formControlName="scoreCredito"
+            aria-label="Valor do score de crédito"
+          />
+        </div>
+        <button type="submit" class="btn-primary" [disabled]="scoreForm.invalid || salvando()">
+          {{ salvando() ? 'Salvando...' : 'Salvar novo score' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

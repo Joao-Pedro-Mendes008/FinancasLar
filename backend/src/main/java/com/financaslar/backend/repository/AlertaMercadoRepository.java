@@ -7,7 +7,9 @@ import java.util.List;
 
 public interface AlertaMercadoRepository extends JpaRepository<AlertaMercado, Integer> {
 
-    List<AlertaMercado> findByUsuarioIdAndAtivoTrue(Integer usuarioId);
+    List<AlertaMercado> findByUsuarioIdAndAtivoTrueOrderByIdDesc(Integer usuarioId);
+
+    List<AlertaMercado> findByUsuarioIdOrderByIdDesc(Integer usuarioId);
 
     List<AlertaMercado> findByTickerAndAtivoTrue(String ticker);
 }

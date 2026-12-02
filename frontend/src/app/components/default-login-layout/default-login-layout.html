@@ -1,29 +1,53 @@
 <main>
-    <section class="form-section">
-        <img src="/images/Logo.png" alt="Logo" class="logo">
-        <h2> {{ title }} </h2>
-        <ng-content></ng-content>
-        <div class="btn-wrapper">
-            <button 
-                class="btn-primary" 
-                (click)="submit()"
-                [disabled]="disablePrimaryBtn"> 
-                
-                {{primaryBtnText}} 
-            </button>
-            <div class="divider">
-                <div></div>
-                <span>ou</span>
-                <div></div>
-            </div>
-            <button class="btn-secondary" (click)="navigate()"> {{secondaryBtnText}} </button>
-        </div>
+  <section class="form-section">
+    <div class="theme-bar">
+      <button
+        type="button"
+        class="theme-toggle"
+        (click)="themeService.toggle()"
+        [attr.aria-label]="themeService.isDark() ? 'Ativar modo claro' : 'Ativar modo escuro'"
+      >
+        @if (themeService.isDark()) {
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span>Modo claro</span>
+        } @else {
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span>Modo escuro</span>
+        }
+      </button>
+    </div>
 
+    <div class="logo-wrap">
+      <img src="/images/Logo.png" alt="Logo" class="logo" />
+    </div>
+    <h2>{{ title }}</h2>
+    <ng-content></ng-content>
+    <div class="btn-wrapper">
+      <button class="btn-primary" (click)="submit()" [disabled]="disablePrimaryBtn">
+        {{ primaryBtnText }}
+      </button>
+      <div class="divider">
+        <div></div>
+        <span>ou</span>
+        <div></div>
+      </div>
+      <button class="btn-secondary" (click)="navigate()">{{ secondaryBtnText }}</button>
+    </div>
+  </section>
 
-    </section>
-
-    <section class="main-section">
-        <h1>Onde suas Finanças encontram um Lar!</h1>
-        <img src="/images/IndexPageImage.png" alt="Onde suas Finanças encontram um Lar!" class="main-image">
-    </section>
+  <section class="main-section">
+    <h1>Onde suas Finanças encontram um Lar!</h1>
+    <div class="image-wrap">
+      <img
+        src="/images/IndexPageImage.png"
+        alt="Onde suas Finanças encontram um Lar!"
+        class="main-image"
+      />
+    </div>
+  </section>
 </main>

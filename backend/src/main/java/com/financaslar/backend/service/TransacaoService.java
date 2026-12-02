@@ -24,19 +24,39 @@ public class TransacaoService {
     @Transactional
     public Transacao criar(Integer usuarioId, String descricao, BigDecimal valor,
                            LocalDate dataOcorrencia, TipoTransacao tipo, String categoria) {
+        String descricaoLimpa = descricao == null ? "" : descricao.trim();
+        String categoriaLimpa = categoria == null ? "" : categoria.trim();
+
+        if (descricaoLimpa.isEmpty() || descricaoLimpa.length() > 150) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A descrição é obrigatória e deve ter no máximo 150 caracteres.");
+        }
         if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O valor da transação deve ser maior que zero.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O valor da transação deve ser maior que zero.");
+        }
+        if (dataOcorrencia == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A data da transação é obrigatória.");
+        }
+        if (tipo == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O tipo da transação (Receita ou Despesa) é obrigatório.");
+        }
+        if (categoriaLimpa.isEmpty() || categoriaLimpa.length() > 50) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A categoria é obrigatória e deve ter no máximo 50 caracteres.");
         }
 
         Usuario usuario = usuarioService.buscarPorId(usuarioId);
 
         Transacao transacao = Transacao.builder()
                 .usuario(usuario)
-                .descricao(descricao)
+                .descricao(descricaoLimpa)
                 .valor(valor)
                 .dataOcorrencia(dataOcorrencia)
                 .tipo(tipo)
-                .categoria(categoria)
+                .categoria(categoriaLimpa)
                 .build();
 
         return transacaoRepository.save(transacao);
@@ -49,7 +69,12 @@ public class TransacaoService {
 
     @Transactional(readOnly = true)
     public List<Transacao> listarPorPeriodo(Integer usuarioId, LocalDate inicio, LocalDate fim) {
-        return transacaoRepository.findByUsuarioIdAndDataOcorrenciaBetween(usuarioId, inicio, fim);
+        if (inicio.isAfter(fim)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A data inicial não pode ser posterior à data final.");
+        }
+        return transacaoRepository.findByUsuarioIdAndDataOcorrenciaBetweenOrderByDataOcorrenciaDesc(
+                usuarioId, inicio, fim);
     }
 
     @Transactional

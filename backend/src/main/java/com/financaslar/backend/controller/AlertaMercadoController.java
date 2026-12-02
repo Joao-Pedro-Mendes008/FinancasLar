@@ -53,8 +53,12 @@ public class AlertaMercadoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AlertaResponse>> listarAtivos(@AuthenticationPrincipal Usuario usuarioLogado) {
-        List<AlertaResponse> response = alertaMercadoService.listarAtivosPorUsuario(usuarioLogado.getId())
+    public ResponseEntity<List<AlertaResponse>> listar(
+            @AuthenticationPrincipal Usuario usuarioLogado,
+            @RequestParam(defaultValue = "true") boolean apenasAtivos
+    ) {
+        List<AlertaResponse> response = alertaMercadoService
+                .listarPorUsuario(usuarioLogado.getId(), apenasAtivos)
                 .stream()
                 .map(AlertaResponse::fromEntity)
                 .toList();
