@@ -1,9 +1,9 @@
-<section class="painel-page">
-  <div class="page-header">
+<section class="workspace-page">
+  <div class="workspace-header">
     <div>
       <h1>Visão Geral</h1>
       <p class="subtitle">
-        Olá, {{ authService.primeiroNome() || 'bem-vindo' }}. Acompanhe seu saldo, indicadores e alertas.
+        Olá, {{ authService.primeiroNome() || 'bem-vindo' }}. Resumo das economias, score e retrospecto do mercado.
       </p>
     </div>
     <div class="quick-actions">
@@ -16,7 +16,7 @@
     <div class="panel loading-box">Carregando seus dados financeiros...</div>
   } @else {
     <div class="workspace-split">
-      <aside class="metrics-rail">
+      <aside class="workspace-rail">
         <div class="panel kpi-stack">
           <div class="kpi-row kpi-highlight">
             <div class="kpi-head">
@@ -32,37 +32,18 @@
             </strong>
           </div>
 
-          <div class="kpi-row">
+          <div class="kpi-row kpi-inline">
             <span class="kpi-label">Receitas</span>
             <strong class="kpi-value tabular-nums positive">
               {{ totalReceitas() | currency: 'BRL' : 'symbol' : '1.2-2' }}
             </strong>
           </div>
 
-          <div class="kpi-row">
+          <div class="kpi-row kpi-inline">
             <span class="kpi-label">Despesas</span>
             <strong class="kpi-value tabular-nums negative">
               {{ totalDespesas() | currency: 'BRL' : 'symbol' : '1.2-2' }}
             </strong>
-          </div>
-
-          <div class="kpi-row kpi-score">
-            <div class="kpi-head">
-              <span class="kpi-label">Score · {{ classificacaoScore() }}</span>
-              <a routerLink="/perfil" class="inline-link">Ajustar</a>
-            </div>
-            <div class="score-line">
-              <strong class="kpi-value tabular-nums score-text">
-                {{ authService.usuario()?.scoreCredito ?? 0 }}
-                <small>/ 1000</small>
-              </strong>
-              <div class="score-track">
-                <div
-                  class="score-fill"
-                  [style.width.%]="(authService.usuario()?.scoreCredito ?? 0) / 10"
-                ></div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -70,7 +51,7 @@
           <div class="panel-header">
             <div class="panel-title-group">
               <h2>Indicadores</h2>
-              <span class="panel-sub">AwesomeAPI · BrasilAPI</span>
+              <span class="panel-sub">Macro</span>
             </div>
             <button
               type="button"
@@ -116,133 +97,264 @@
             </div>
           } @else {
             <div class="panel-body">
-              <p class="muted-msg">Indicadores externos temporariamente indisponíveis.</p>
+              <p class="muted-msg">Indicadores externos indisponíveis no momento.</p>
             </div>
           }
         </div>
       </aside>
 
-      <div class="activity-column">
-        <div class="panel tx-panel">
-          <div class="panel-header">
-            <div class="panel-title-group">
-              <h2>Últimas transações</h2>
-              <span class="count-chip tabular-nums">{{ transacoes().length }}</span>
+      <div class="workspace-main">
+        <div class="charts-row">
+          <div class="panel savings-chart-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Economias (evolução do saldo)</h2>
+              </div>
+              @if (serieEconomias(); as eco) {
+                <span
+                  class="chart-badge tabular-nums"
+                  [class.positive]="eco.atual >= 0"
+                  [class.negative]="eco.atual < 0"
+                >
+                  {{ eco.atual | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                </span>
+              }
             </div>
-            <a routerLink="/transacoes" class="inline-link">Ver todas</a>
+
+            @if (serieEconomias(); as eco) {
+              <div class="chart-wrap">
+                <svg viewBox="0 0 340 96" class="spark-svg" preserveAspectRatio="none" aria-label="Evolução das economias">
+                  <line x1="6" y1="48" x2="334" y2="48" class="chart-grid-line" />
+                  <path [attr.d]="eco.areaPath" class="chart-area" />
+                  <path [attr.d]="eco.linePath" class="chart-line" />
+                  <circle [attr.cx]="eco.lastX" [attr.cy]="eco.lastY" r="3.5" class="chart-dot" />
+                </svg>
+                <div class="chart-meta tabular-nums">
+                  <span>Mín: {{ eco.min | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+                  <span>{{ eco.dataInicio | date: 'dd/MM' }} – {{ eco.dataFim | date: 'dd/MM' }}</span>
+                  <span>Máx: {{ eco.max | currency: 'BRL' : 'symbol' : '1.0-0' }}</span>
+                </div>
+              </div>
+            } @else {
+              <div class="panel-body">
+                <p class="empty-msg">
+                  Adicione transações para visualizar a curva das suas economias.
+                </p>
+              </div>
+            }
           </div>
 
-          @if (transacoes().length > 0) {
-            <div class="ratio-strip">
-              <div class="ratio-labels">
-                <span>Receitas ({{ percentualReceitas() }}%)</span>
-                <span>Despesas ({{ 100 - percentualReceitas() }}%)</span>
-              </div>
-              <div class="ratio-bar">
-                <div class="ratio-fill" [style.width.%]="percentualReceitas()"></div>
-              </div>
+          <div class="panel score-gauge-panel">
+            <div class="panel-header">
+              <h2>Score de Crédito</h2>
+              <a routerLink="/perfil" class="inline-link">Ajustar</a>
             </div>
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 180 105" class="gauge-svg" aria-label="Score de crédito">
+                <path d="M 32 88 A 58 58 0 0 1 148 88" class="gauge-track" />
+                <path
+                  d="M 32 88 A 58 58 0 0 1 148 88"
+                  class="gauge-fill"
+                  [style.stroke-dasharray]="gaugeScore().arcoTotal"
+                  [style.stroke-dashoffset]="gaugeScore().offset"
+                />
+                <text x="90" y="72" text-anchor="middle" class="gauge-value tabular-nums">
+                  {{ gaugeScore().score }}
+                </text>
+                <text x="90" y="90" text-anchor="middle" class="gauge-label">
+                  {{ classificacaoScore() }} · / 1000
+                </text>
+              </svg>
+            </div>
+          </div>
+        </div>
 
-            <div class="panel-scroll">
-              <ul class="list-rows">
-                @for (t of ultimasTransacoes(); track t.id) {
-                  <li class="list-row">
-                    <div class="row-main">
-                      <strong>{{ t.descricao }}</strong>
-                      <span class="row-meta">
-                        <span class="tag">{{ t.categoria }}</span>
-                        <span>{{ t.dataOcorrencia | date: 'dd/MM/yyyy' }}</span>
-                      </span>
-                    </div>
+        <div class="panel stock-chart-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Mercado de Ações (retrospecto 30d)</h2>
+            </div>
+            <div class="ticker-tabs">
+              @for (acao of listaAcoes(); track acao.ticker) {
+                <button
+                  type="button"
+                  class="ticker-tab"
+                  [class.active]="tickerSelecionado() === acao.ticker"
+                  (click)="selecionarTicker(acao.ticker)"
+                >
+                  <span class="ticker-code">{{ acao.ticker }}</span>
+                  @if (acao.disponivel && acao.precoAtual !== null) {
+                    <span class="tabular-nums">{{ acao.precoAtual | currency: 'BRL' : 'symbol' : '1.2-2' }}</span>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (serieAcaoSelecionada(); as serie) {
+            <div class="stock-chart-body">
+              <div class="stock-summary tabular-nums">
+                <div>
+                  <strong>{{ serie.cotacao.ticker }}</strong>
+                  <span class="stock-name">{{ serie.cotacao.nome }}</span>
+                </div>
+                <div class="stock-price-box">
+                  <strong class="stock-price">
+                    {{ serie.cotacao.precoAtual | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                  </strong>
+                  @if (serie.cotacao.variacaoPercentual !== null) {
                     <span
-                      class="row-amount tabular-nums"
-                      [class.positive]="t.tipo === 'Receita'"
-                      [class.negative]="t.tipo === 'Despesa'"
+                      class="stock-var"
+                      [class.positive]="serie.cotacao.variacaoPercentual >= 0"
+                      [class.negative]="serie.cotacao.variacaoPercentual < 0"
                     >
-                      {{ t.tipo === 'Receita' ? '+' : '-' }}
-                      {{ t.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                      {{ serie.cotacao.variacaoPercentual >= 0 ? '+' : '' }}{{ serie.cotacao.variacaoPercentual | number: '1.2-2' }}%
                     </span>
-                  </li>
-                }
-              </ul>
-
-              @if (principaisCategoriasDespesa().length > 0) {
-                <div class="categories-box">
-                  <h3>Maiores categorias de despesa</h3>
-                  @for (cat of principaisCategoriasDespesa(); track cat.categoria) {
-                    <div class="cat-row">
-                      <div class="cat-head">
-                        <span>{{ cat.categoria }}</span>
-                        <span class="tabular-nums">
-                          {{ cat.valor | currency: 'BRL' : 'symbol' : '1.2-2' }} ({{ cat.percentual }}%)
-                        </span>
-                      </div>
-                      <div class="cat-track">
-                        <div class="cat-fill" [style.width.%]="cat.percentual"></div>
-                      </div>
-                    </div>
                   }
                 </div>
+              </div>
+
+              @if (serie.svg; as svg) {
+                <svg viewBox="0 0 540 108" class="stock-svg" preserveAspectRatio="none" aria-label="Histórico de preço da ação">
+                  <line x1="6" y1="54" x2="534" y2="54" class="chart-grid-line" />
+                  <path
+                    [attr.d]="svg.areaPath"
+                    class="chart-area"
+                    [class.area-down]="!serie.positivo"
+                  />
+                  <path
+                    [attr.d]="svg.linePath"
+                    class="chart-line"
+                    [class.line-down]="!serie.positivo"
+                  />
+                  <circle
+                    [attr.cx]="svg.lastX"
+                    [attr.cy]="svg.lastY"
+                    r="3.5"
+                    class="chart-dot"
+                    [class.dot-down]="!serie.positivo"
+                  />
+                </svg>
+                <div class="chart-meta tabular-nums">
+                  <span>Mín 30d: {{ svg.min | currency: 'BRL' : 'symbol' : '1.2-2' }}</span>
+                  <span>{{ serie.dataInicio | date: 'dd/MM' }} – {{ serie.dataFim | date: 'dd/MM' }}</span>
+                  <span>Máx 30d: {{ svg.max | currency: 'BRL' : 'symbol' : '1.2-2' }}</span>
+                </div>
+              } @else {
+                <p class="muted-msg">Série histórica indisponível para este ativo no momento.</p>
               }
             </div>
           } @else {
             <div class="panel-body">
-              <p class="empty-msg">
-                Nenhuma transação registrada ainda.
-                <a routerLink="/transacoes" class="inline-link">Adicionar a primeira</a>
+              <p class="muted-msg">
+                Cotações ao vivo indisponíveis para o ticker selecionado (disponível gratuitamente para PETR4, VALE3, ITUB4 e MGLU3).
               </p>
             </div>
           }
         </div>
 
-        <div class="panel alerts-panel">
+        <div class="panel activity-panel">
           <div class="panel-header">
-            <div class="panel-title-group">
-              <h2>Alertas ativos</h2>
-              <span class="count-chip tabular-nums">{{ alertas().length }}</span>
+            <div class="activity-tabs">
+              <button
+                type="button"
+                class="act-tab"
+                [class.active]="abaAtividade() === 'transacoes'"
+                (click)="abaAtividade.set('transacoes')"
+              >
+                Últimas transações
+                <span class="count-chip tabular-nums">{{ transacoes().length }}</span>
+              </button>
+              <button
+                type="button"
+                class="act-tab"
+                [class.active]="abaAtividade() === 'alertas'"
+                (click)="abaAtividade.set('alertas')"
+              >
+                Alertas ativos
+                <span class="count-chip tabular-nums">{{ alertas().length }}</span>
+              </button>
             </div>
-            <a routerLink="/alertas" class="inline-link">Gerenciar</a>
+            <a
+              [routerLink]="abaAtividade() === 'transacoes' ? '/transacoes' : '/alertas'"
+              class="inline-link"
+            >
+              {{ abaAtividade() === 'transacoes' ? 'Ver todas' : 'Gerenciar' }}
+            </a>
           </div>
 
-          @if (alertas().length > 0) {
-            <div class="panel-scroll">
-              <ul class="list-rows">
-                @for (alerta of alertas().slice(0, 6); track alerta.id) {
-                  <li class="list-row">
-                    <div class="row-main">
-                      <div class="ticker-row">
-                        <strong class="ticker-code">{{ alerta.ticker }}</strong>
-                        <span
-                          class="badge"
-                          [class.badge-compra]="alerta.intencao === 'Compra'"
-                          [class.badge-venda]="alerta.intencao === 'Venda'"
-                        >
-                          {{ alerta.intencao }}
+          <div class="panel-scroll">
+            @if (abaAtividade() === 'transacoes') {
+              @if (transacoes().length > 0) {
+                <ul class="list-rows">
+                  @for (t of ultimasTransacoes(); track t.id) {
+                    <li class="list-row">
+                      <div class="row-main">
+                        <strong>{{ t.descricao }}</strong>
+                        <span class="row-meta">
+                          <span class="tag">{{ t.categoria }}</span>
+                          <span>{{ t.dataOcorrencia | date: 'dd/MM/yyyy' }}</span>
                         </span>
-                        @if (alertaAtingido(alerta)) {
-                          <span class="badge badge-hit">Alvo atingido</span>
-                        }
                       </div>
-                      <span class="row-meta tabular-nums">
-                        Alvo: {{ alerta.precoAlvo | currency: 'BRL' : 'symbol' : '1.2-2' }}
-                        @if (cotacoes()[alerta.ticker]?.disponivel) {
-                          · Atual:
-                          {{ cotacoes()[alerta.ticker].precoAtual | currency: 'BRL' : 'symbol' : '1.2-2' }}
-                        }
+                      <span
+                        class="row-amount tabular-nums"
+                        [class.positive]="t.tipo === 'Receita'"
+                        [class.negative]="t.tipo === 'Despesa'"
+                      >
+                        {{ t.tipo === 'Receita' ? '+' : '-' }}
+                        {{ t.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}
                       </span>
-                    </div>
-                  </li>
-                }
-              </ul>
-            </div>
-          } @else {
-            <div class="panel-body">
-              <p class="empty-msg">
-                Nenhum alerta ativo no momento.
-                <a routerLink="/alertas" class="inline-link">Criar alerta de ativo</a>
-              </p>
-            </div>
-          }
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <div class="panel-body">
+                  <p class="empty-msg">
+                    Nenhuma transação registrada ainda.
+                    <a routerLink="/transacoes" class="inline-link">Adicionar a primeira</a>
+                  </p>
+                </div>
+              }
+            } @else {
+              @if (alertas().length > 0) {
+                <ul class="list-rows">
+                  @for (alerta of alertas().slice(0, 6); track alerta.id) {
+                    <li class="list-row">
+                      <div class="row-main">
+                        <div class="ticker-row">
+                          <strong class="ticker-code">{{ alerta.ticker }}</strong>
+                          <span
+                            class="badge"
+                            [class.badge-compra]="alerta.intencao === 'Compra'"
+                            [class.badge-venda]="alerta.intencao === 'Venda'"
+                          >
+                            {{ alerta.intencao }}
+                          </span>
+                          @if (alertaAtingido(alerta)) {
+                            <span class="badge badge-hit">Alvo atingido</span>
+                          }
+                        </div>
+                        <span class="row-meta tabular-nums">
+                          Alvo: {{ alerta.precoAlvo | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                          @if (cotacoes()[alerta.ticker]?.disponivel) {
+                            · Atual:
+                            {{ cotacoes()[alerta.ticker].precoAtual | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                          }
+                        </span>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <div class="panel-body">
+                  <p class="empty-msg">
+                    Nenhum alerta ativo no momento.
+                    <a routerLink="/alertas" class="inline-link">Criar alerta</a>
+                  </p>
+                </div>
+              }
+            }
+          </div>
         </div>
       </div>
     </div>

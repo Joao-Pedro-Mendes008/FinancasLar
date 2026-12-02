@@ -1,90 +1,125 @@
-<section class="perfil-page">
-  <div class="page-header">
+<section class="workspace-page">
+  <div class="workspace-header">
     <div>
-      <h1>Perfil & Score de Crédito</h1>
-      <p class="subtitle">Consulte os dados da sua conta e atualize sua pontuação de crédito.</p>
+      <h1>Perfil &amp; Score</h1>
+      <p class="subtitle">Dados da sua conta e acompanhamento do score de crédito familiar.</p>
     </div>
   </div>
 
-  <div class="perfil-grid">
-    <div class="panel">
-      <div class="panel-header">
-        <h2>Dados da conta</h2>
-      </div>
-      @if (authService.usuario(); as u) {
-        <dl class="info-rows">
-          <div class="info-row">
-            <dt>Nome</dt>
-            <dd>{{ u.nome }}</dd>
-          </div>
-          <div class="info-row">
-            <dt>E-mail</dt>
-            <dd>{{ u.email }}</dd>
-          </div>
-          @if (u.criadoEm) {
+  <div class="workspace-split">
+    <aside class="workspace-rail">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Dados da conta</h2>
+        </div>
+
+        @if (authService.usuario(); as u) {
+          <dl class="info-rows">
             <div class="info-row">
-              <dt>Cadastro em</dt>
-              <dd class="tabular-nums">{{ u.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+              <dt>Nome</dt>
+              <dd>{{ u.nome }}</dd>
             </div>
-          }
-          <div class="info-row">
-            <dt>Autenticação</dt>
-            <dd>Stateless (JWT)</dd>
-          </div>
-        </dl>
-      }
-    </div>
-
-    <div class="panel">
-      <div class="panel-header">
-        <h2>Score de Crédito</h2>
-        <span class="score-badge" [class]="faixaScore().classe">{{ faixaScore().nome }}</span>
+            <div class="info-row">
+              <dt>E-mail</dt>
+              <dd>{{ u.email }}</dd>
+            </div>
+            <div class="info-row">
+              <dt>Membro desde</dt>
+              <dd>{{ u.criadoEm | date: 'dd/MM/yyyy' }}</dd>
+            </div>
+          </dl>
+        }
       </div>
+    </aside>
 
-      <div class="panel-body">
-        <div class="score-display">
-          <strong class="score-number tabular-nums">{{ scoreAtual() }}</strong>
-          <span class="score-max">/ 1000</span>
+    <div class="workspace-main">
+      <div class="panel score-panel">
+        <div class="panel-header">
+          <h2>Score de Crédito</h2>
+          <span class="score-badge" [class]="faixaScore().classe">{{ faixaScore().nome }}</span>
         </div>
 
-        <div class="score-bar-track">
-          <div
-            class="score-bar-fill"
-            [class]="faixaScore().classe"
-            [style.width.%]="scoreAtual() / 10"
-          ></div>
-        </div>
+        <div class="panel-body panel-scroll">
+          <div class="score-overview">
+            <div class="score-gauge">
+              <svg viewBox="0 0 180 104" role="img" aria-label="Medidor de Score de Crédito">
+                <path
+                  class="gauge-track"
+                  d="M 20 86 A 70 70 0 0 1 160 86"
+                  fill="none"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="gauge-fill"
+                  [class]="faixaScore().classe"
+                  d="M 20 86 A 70 70 0 0 1 160 86"
+                  fill="none"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                  stroke-dasharray="220"
+                  [attr.stroke-dashoffset]="
+                    220 - ((scoreAtual() > 1000 ? 1000 : scoreAtual() < 0 ? 0 : scoreAtual()) / 1000) * 220
+                  "
+                />
+                <text x="90" y="72" text-anchor="middle" class="gauge-value tabular-nums">
+                  {{ scoreAtual() }}
+                </text>
+                <text x="90" y="90" text-anchor="middle" class="gauge-label">de 1000</text>
+              </svg>
+            </div>
 
-        <div class="score-legend">
-          <span>0 · Baixo</span>
-          <span>301 · Regular</span>
-          <span>601 · Bom</span>
-          <span>801–1000 · Excelente</span>
-        </div>
+            <div class="score-details">
+              <div class="score-display tabular-nums">
+                <span class="score-number">{{ scoreAtual() }}</span>
+                <span class="score-max">de 1000 pontos</span>
+              </div>
 
-        <form [formGroup]="scoreForm" (ngSubmit)="salvarScore()" class="score-form">
-          <label for="scoreRange">Ajustar pontuação (0 a 1000)</label>
-          <div class="score-inputs">
-            <input
-              id="scoreRange"
-              type="range"
-              min="0"
-              max="1000"
-              [value]="scoreForm.get('scoreCredito')?.value"
-              (input)="atualizarInput($any($event.target).value)"
-            />
-            <input
-              type="number"
-              min="0"
-              max="1000"
-              formControlName="scoreCredito"
-              aria-label="Valor do score de crédito"
-            />
+              <div class="score-bar-track">
+                <div
+                  class="score-bar-fill"
+                  [class]="faixaScore().classe"
+                  [style.width.%]="(scoreAtual() / 1000) * 100"
+                ></div>
+              </div>
+
+              <div class="score-legend">
+                <span>0 Baixo</span>
+                <span>301 Regular</span>
+                <span>601 Bom</span>
+                <span>801–1000 Excelente</span>
+              </div>
+            </div>
           </div>
-          <button type="submit" class="btn-primary" [disabled]="scoreForm.invalid || salvando()">
-            {{ salvando() ? 'Salvando...' : 'Salvar novo score' }}
-          </button>
-        </form>
+
+          <form [formGroup]="scoreForm" (ngSubmit)="salvarScore()" class="score-form">
+            <label for="scoreCredito">Atualizar score manualmente</label>
+            <div class="score-inputs">
+              <input
+                type="range"
+                min="0"
+                max="1000"
+                [value]="scoreForm.value.scoreCredito"
+                (input)="atualizarInput($any($event.target).value)"
+              />
+              <input
+                id="scoreCredito"
+                type="number"
+                min="0"
+                max="1000"
+                formControlName="scoreCredito"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="scoreForm.invalid || salvando()"
+            >
+              {{ salvando() ? 'Salvando...' : 'Salvar score' }}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   </div>

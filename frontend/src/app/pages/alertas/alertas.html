@@ -1,193 +1,217 @@
-<section class="alertas-page">
-  <div class="page-header">
+<section class="workspace-page">
+  <div class="workspace-header">
     <div>
-      <h1>Alertas de Mercado</h1>
-      <p class="subtitle">Defina preços-alvo para ativos da B3 e acompanhe a cotação em tempo real.</p>
+      <h1>Alertas de Ações</h1>
+      <p class="subtitle">
+        Defina alvos de compra ou venda para ações da B3 e acompanhe a cotação atual.
+      </p>
     </div>
   </div>
 
-  <div class="panel">
-    <div class="panel-header">
-      <h2>Novo alerta</h2>
-    </div>
-    <div class="panel-body">
-      <form [formGroup]="form" (ngSubmit)="criarAlerta()" class="alerta-form">
-        <div class="field">
-          <label for="ticker">Ticker (4 a 6 caracteres)</label>
-          <input
-            id="ticker"
-            type="text"
-            formControlName="ticker"
-            placeholder="ex. PETR4"
-            maxlength="6"
-            style="text-transform: uppercase"
-          />
+  <div class="workspace-split">
+    <aside class="workspace-rail">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Novo alerta</h2>
         </div>
+        <div class="panel-body">
+          <form [formGroup]="form" (ngSubmit)="criarAlerta()" class="alerta-form">
+            <div class="field">
+              <label for="ticker">Ticker B3</label>
+              <input
+                id="ticker"
+                type="text"
+                formControlName="ticker"
+                placeholder="ex. PETR4"
+                maxlength="6"
+                style="text-transform: uppercase"
+              />
+            </div>
 
-        <div class="field">
-          <label for="precoAlvo">Preço alvo (R$)</label>
-          <input
-            id="precoAlvo"
-            type="number"
-            step="0.01"
-            min="0.01"
-            formControlName="precoAlvo"
-            placeholder="0,00"
-          />
-        </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="precoAlvo">Preço-alvo (R$)</label>
+                <input
+                  id="precoAlvo"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  formControlName="precoAlvo"
+                  placeholder="0,00"
+                />
+              </div>
 
-        <div class="field">
-          <label for="intencao">Intenção</label>
-          <select id="intencao" formControlName="intencao">
-            <option value="Compra">Compra (avisar quando cair até)</option>
-            <option value="Venda">Venda (avisar quando subir até)</option>
-          </select>
-        </div>
+              <div class="field">
+                <label for="intencao">Intenção</label>
+                <select id="intencao" formControlName="intencao">
+                  <option value="Compra">Compra</option>
+                  <option value="Venda">Venda</option>
+                </select>
+              </div>
+            </div>
 
-        <div class="field">
-          <button type="submit" class="btn-primary" [disabled]="form.invalid || salvando()">
-            {{ salvando() ? 'Criando...' : 'Criar alerta' }}
-          </button>
-        </div>
-      </form>
+            <button type="submit" class="btn-primary" [disabled]="form.invalid || salvando()">
+              {{ salvando() ? 'Criando...' : 'Criar alerta' }}
+            </button>
+          </form>
 
-      <div class="chips-row">
-        <span>Atalhos com cotação gratuita ao vivo:</span>
-        @for (tk of tickersPopulares; track tk) {
-          <button type="button" class="ticker-chip" (click)="selecionarTicker(tk)">{{ tk }}</button>
-        }
-      </div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <div class="panel-header">
-      <div class="header-left">
-        <h2>Alertas monitorados</h2>
-        <span class="count-chip tabular-nums">{{ alertas().length }}</span>
-      </div>
-      <div class="toolbar-actions">
-        <div class="type-pills">
-          <button
-            type="button"
-            [class.active]="apenasAtivos()"
-            (click)="alternarFiltro(true)"
-          >
-            Somente ativos
-          </button>
-          <button
-            type="button"
-            [class.active]="!apenasAtivos()"
-            (click)="alternarFiltro(false)"
-          >
-            Todos
-          </button>
-        </div>
-
-        <button
-          type="button"
-          class="btn-outline"
-          (click)="buscarCotacoes()"
-          [disabled]="atualizandoCotacoes() || alertas().length === 0"
-        >
-          {{ atualizandoCotacoes() ? 'Consultando...' : 'Atualizar cotações' }}
-        </button>
-      </div>
-    </div>
-
-    @if (carregando()) {
-      <p class="empty-state">Carregando alertas...</p>
-    } @else if (alertas().length === 0) {
-      <p class="empty-state">Nenhum alerta encontrado neste filtro.</p>
-    } @else {
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Ativo</th>
-              <th>Intenção</th>
-              <th>Status</th>
-              <th class="right">Preço alvo</th>
-              <th class="right">Cotação atual</th>
-              <th class="right">Variação dia</th>
-              <th class="right">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (alerta of alertas(); track alerta.id) {
-              <tr class="alert-item" [class.paused]="!alerta.ativo" [class.hit]="alertaAtingido(alerta)">
-                <td>
-                  <strong class="ticker-code">{{ alerta.ticker }}</strong>
-                </td>
-                <td>
-                  <span
-                    class="badge"
-                    [class.compra]="alerta.intencao === 'Compra'"
-                    [class.venda]="alerta.intencao === 'Venda'"
-                  >
-                    {{ alerta.intencao }}
-                  </span>
-                </td>
-                <td>
-                  @if (alertaAtingido(alerta)) {
-                    <span class="status-pill status-hit">
-                      <span class="dot"></span>Alvo atingido
-                    </span>
-                  } @else if (alerta.ativo) {
-                    <span class="status-pill status-active">
-                      <span class="dot"></span>Ativo
-                    </span>
-                  } @else {
-                    <span class="status-pill status-paused">
-                      <span class="dot"></span>Pausado
-                    </span>
-                  }
-                </td>
-                <td class="right tabular-nums">
-                  <strong>{{ alerta.precoAlvo | currency: 'BRL' : 'symbol' : '1.2-2' }}</strong>
-                </td>
-                <td class="right tabular-nums">
-                  @if (cotacoes()[alerta.ticker]; as cot) {
-                    @if (cot.disponivel && cot.precoAtual !== null) {
-                      {{ cot.precoAtual | currency: 'BRL' : 'symbol' : '1.2-2' }}
-                    } @else {
-                      <span class="muted">Indisponível</span>
-                    }
-                  } @else {
-                    <span class="muted">—</span>
-                  }
-                </td>
-                <td class="right tabular-nums">
-                  @if (cotacoes()[alerta.ticker]; as cot) {
-                    @if (cot.disponivel && cot.variacaoPercentual !== null) {
-                      <strong
-                        [class.positive]="cot.variacaoPercentual >= 0"
-                        [class.negative]="cot.variacaoPercentual < 0"
-                      >
-                        {{ cot.variacaoPercentual >= 0 ? '+' : '' }}{{ cot.variacaoPercentual | number: '1.2-2' }}%
-                      </strong>
-                    } @else {
-                      <span class="muted">—</span>
-                    }
-                  } @else {
-                    <span class="muted">—</span>
-                  }
-                </td>
-                <td class="right">
-                  <div class="alert-actions">
-                    <button type="button" class="btn-sm" (click)="alternarStatus(alerta)">
-                      {{ alerta.ativo ? 'Pausar' : 'Reativar' }}
-                    </button>
-                    <button type="button" class="btn-sm-danger" (click)="excluir(alerta.id)">
-                      Excluir
-                    </button>
-                  </div>
-                </td>
-              </tr>
+          <div class="chips-row">
+            <span>Atalhos:</span>
+            @for (tk of tickersPopulares; track tk) {
+              <button type="button" class="ticker-chip" (click)="selecionarTicker(tk)">
+                {{ tk }}
+              </button>
             }
-          </tbody>
-        </table>
+          </div>
+        </div>
       </div>
-    }
+    </aside>
+
+    <div class="workspace-main">
+      <div class="panel list-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Alertas monitorados</h2>
+            <span class="count-chip tabular-nums">{{ alertas().length }}</span>
+          </div>
+
+          <div class="toolbar-actions">
+            <div class="type-pills">
+              <button
+                type="button"
+                [class.active]="apenasAtivos()"
+                (click)="alternarFiltro(true)"
+              >
+                Ativos
+              </button>
+              <button
+                type="button"
+                [class.active]="!apenasAtivos()"
+                (click)="alternarFiltro(false)"
+              >
+                Todos
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="btn-outline"
+              (click)="buscarCotacoes()"
+              [disabled]="atualizandoCotacoes()"
+            >
+              {{ atualizandoCotacoes() ? 'Atualizando...' : 'Atualizar cotações' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-scroll">
+          @if (carregando()) {
+            <div class="empty-state">Carregando alertas...</div>
+          } @else if (alertas().length === 0) {
+            <div class="empty-state">Nenhum alerta cadastrado neste filtro.</div>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ticker</th>
+                    <th>Intenção</th>
+                    <th class="right">Alvo</th>
+                    <th class="right">Cotação atual</th>
+                    <th class="right">Variação</th>
+                    <th>Status</th>
+                    <th class="right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (alerta of alertas(); track alerta.id) {
+                    <tr
+                      class="alert-item"
+                      [class.paused]="!alerta.ativo"
+                      [class.hit]="alertaAtingido(alerta)"
+                    >
+                      <td>
+                        <strong class="ticker-code">{{ alerta.ticker }}</strong>
+                      </td>
+                      <td>
+                        <span
+                          class="badge"
+                          [class.compra]="alerta.intencao === 'Compra'"
+                          [class.venda]="alerta.intencao === 'Venda'"
+                        >
+                          {{ alerta.intencao }}
+                        </span>
+                      </td>
+                      <td class="right tabular-nums">
+                        {{ alerta.precoAlvo | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                      </td>
+                      <td class="right tabular-nums">
+                        @if (
+                          cotacoes()[alerta.ticker]?.disponivel &&
+                          cotacoes()[alerta.ticker]?.precoAtual !== null
+                        ) {
+                          {{
+                            cotacoes()[alerta.ticker].precoAtual
+                              | currency: 'BRL' : 'symbol' : '1.2-2'
+                          }}
+                        } @else {
+                          <span class="muted">--</span>
+                        }
+                      </td>
+                      <td class="right tabular-nums">
+                        @if (
+                          cotacoes()[alerta.ticker]?.disponivel &&
+                          cotacoes()[alerta.ticker]?.variacaoPercentual !== null
+                        ) {
+                          <span
+                            [class.positive]="(cotacoes()[alerta.ticker].variacaoPercentual ?? 0) >= 0"
+                            [class.negative]="(cotacoes()[alerta.ticker].variacaoPercentual ?? 0) < 0"
+                          >
+                            {{ (cotacoes()[alerta.ticker].variacaoPercentual ?? 0) >= 0 ? '+' : '' }}{{
+                              cotacoes()[alerta.ticker].variacaoPercentual | number: '1.2-2'
+                            }}%
+                          </span>
+                        } @else {
+                          <span class="muted">--</span>
+                        }
+                      </td>
+                      <td>
+                        @if (!alerta.ativo) {
+                          <span class="status-pill status-paused">
+                            <span class="dot"></span>Pausado
+                          </span>
+                        } @else if (alertaAtingido(alerta)) {
+                          <span class="status-pill status-hit">
+                            <span class="dot"></span>Alvo atingido
+                          </span>
+                        } @else {
+                          <span class="status-pill status-active">
+                            <span class="dot"></span>Monitorando
+                          </span>
+                        }
+                      </td>
+                      <td class="right">
+                        <div class="alert-actions">
+                          <button type="button" class="btn-sm" (click)="alternarStatus(alerta)">
+                            {{ alerta.ativo ? 'Pausar' : 'Ativar' }}
+                          </button>
+                          <button
+                            type="button"
+                            class="btn-sm-danger"
+                            (click)="excluir(alerta.id)"
+                          >
+                            Excluir
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
   </div>
 </section>

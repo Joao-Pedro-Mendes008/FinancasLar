@@ -10,7 +10,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +38,7 @@ public class MercadoService {
     public record CambioItem(String codigo, String nome, BigDecimal valor, BigDecimal variacaoPercentual, String atualizadoEm) {}
     public record TaxaItem(String nome, BigDecimal valor) {}
     public record ResumoMercadoResponse(List<CambioItem> moedas, List<TaxaItem> taxas, boolean disponivel) {}
+    public record PontoHistorico(String data, BigDecimal preco) {}
     public record CotacaoAtivo(
             String ticker,
             String nome,
@@ -43,7 +47,8 @@ public class MercadoService {
             String moeda,
             String atualizadoEm,
             boolean disponivel,
-            String observacao
+            String observacao,
+            List<PontoHistorico> historico
     ) {}
 
     public ResumoMercadoResponse obterResumoMacro() {
@@ -85,7 +90,7 @@ public class MercadoService {
     private CotacaoAtivo buscarTickerIndividual(String ticker) {
         try {
             RestClient.RequestHeadersSpec<?> spec = restClient.get()
-                    .uri("https://brapi.dev/api/quote/{ticker}", ticker);
+                    .uri("https://brapi.dev/api/quote/{ticker}?range=1mo&interval=1d", ticker);
             if (!brapiToken.isEmpty()) {
                 spec = spec.header("Authorization", "Bearer " + brapiToken);
             }
@@ -99,9 +104,10 @@ public class MercadoService {
                 String nome = item.get("shortName") != null ? item.get("shortName").toString() : ticker;
                 String moeda = item.get("currency") != null ? item.get("currency").toString() : "BRL";
                 String hora = item.get("regularMarketTime") != null ? item.get("regularMarketTime").toString() : "";
+                List<PontoHistorico> historico = extrairHistorico(item.get("historicalDataPrice"));
 
                 if (preco != null) {
-                    return new CotacaoAtivo(ticker, nome, preco, variacao, moeda, hora, true, null);
+                    return new CotacaoAtivo(ticker, nome, preco, variacao, moeda, hora, true, null, historico);
                 }
             }
         } catch (Exception ignored) {
@@ -116,8 +122,35 @@ public class MercadoService {
                 "BRL",
                 "",
                 false,
-                "Cotação ao vivo indisponível para este ticker no plano gratuito."
+                "Cotação ao vivo indisponível para este ticker no plano gratuito.",
+                List.of()
         );
+    }
+
+    private List<PontoHistorico> extrairHistorico(Object raw) {
+        if (!(raw instanceof List<?> lista)) {
+            return List.of();
+        }
+        List<PontoHistorico> pontos = new ArrayList<>();
+        for (Object entrada : lista) {
+            if (!(entrada instanceof Map<?, ?> mapa)) {
+                continue;
+            }
+            BigDecimal close = toBigDecimal(mapa.get("close"));
+            Object dateObj = mapa.get("date");
+            if (close == null || dateObj == null) {
+                continue;
+            }
+            try {
+                long epoch = Long.parseLong(dateObj.toString());
+                String dataIso = Instant.ofEpochSecond(epoch).atZone(ZoneOffset.UTC).toLocalDate().toString();
+                pontos.add(new PontoHistorico(dataIso, close));
+            } catch (NumberFormatException ignored) {
+                // Skip invalid timestamp entries
+            }
+        }
+        pontos.sort(Comparator.comparing(PontoHistorico::data));
+        return pontos;
     }
 
     private List<CambioItem> buscarMoedas() {

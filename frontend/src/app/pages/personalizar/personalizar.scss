@@ -1,62 +1,23 @@
 @use '../../../styles/variables.scss' as *;
 
-.personalizar-page {
+.style-panel {
+  flex: 1;
+}
+
+.opcoes-aparencia {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.page-header h1 {
-  color: $text-dark;
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
-.subtitle {
-  color: $text-muted;
-  font-size: 13.5px;
-}
-
-.panel {
-  background-color: $card-bg;
-  border: 1px solid $border-color;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 16px;
-  background-color: $gray-secondary-bg;
-  border-bottom: 1px solid $border-color;
-
-  h2 {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: $text-dark;
-  }
-
-  .header-note {
-    font-size: 12px;
-    color: $text-muted;
-  }
-}
-
-.panel-body {
-  padding: 16px;
+  gap: 10px;
 }
 
 .opcoes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
 .opcao {
+  flex: 1 1 240px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -94,7 +55,7 @@
   }
 
   .opcao-titulo {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
     color: $text-dark;
   }
@@ -136,11 +97,16 @@
 
   .amostra-aero {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.35) 0%,
+      rgba(255, 255, 255, 0) 60%
+    );
   }
 }
 
 .nota {
   font-size: 12.5px;
+  line-height: 1.5;
   color: $text-muted;
 }

@@ -1,116 +1,141 @@
-<section class="personalizar-page">
-  <div class="page-header">
+<section class="workspace-page">
+  <div class="workspace-header">
     <div>
       <h1>Personalizar</h1>
-      <p class="subtitle">
-        Escolha como o site deve ser exibido. As preferências ficam salvas na sua conta e neste navegador.
-      </p>
+      <p class="subtitle">Escolha a estética do sistema e o modo claro ou escuro.</p>
     </div>
   </div>
 
-  <div class="panel">
-    <div class="panel-header">
-      <h2>Estilo visual</h2>
-      <span class="header-note">Afeta tipografia, paleta e cabeçalho</span>
-    </div>
-    <div class="panel-body">
-      <div class="opcoes" role="radiogroup" aria-label="Estilo visual">
-        <button
-          type="button"
-          class="opcao"
-          role="radio"
-          [attr.aria-checked]="themeService.estilo() === 'padrao'"
-          [class.ativa]="themeService.estilo() === 'padrao'"
-          (click)="escolherEstilo('padrao')"
-        >
-          <div class="opcao-head">
-            <span class="opcao-titulo">Padrão</span>
-            <span class="status-tag">{{ themeService.estilo() === 'padrao' ? 'Ativo' : 'Selecionar' }}</span>
-          </div>
-          <span class="opcao-desc">Fonte Poppins e visual limpo, com cantos suavemente arredondados.</span>
-          <span class="amostra amostra-padrao">Saldo atual: R$ 1.250,00</span>
-        </button>
+  <div class="workspace-split">
+    <aside class="workspace-rail">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Aparência</h2>
+          <span class="panel-sub">Modo claro ou escuro</span>
+        </div>
 
-        <button
-          type="button"
-          class="opcao"
-          role="radio"
-          [attr.aria-checked]="themeService.estilo() === 'mojangles'"
-          [class.ativa]="themeService.estilo() === 'mojangles'"
-          (click)="escolherEstilo('mojangles')"
+        <div
+          class="panel-body opcoes-aparencia"
+          role="radiogroup"
+          aria-label="Aparência"
         >
-          <div class="opcao-head">
-            <span class="opcao-titulo">Mojanglês (Minecraft)</span>
-            <span class="status-tag">{{ themeService.estilo() === 'mojangles' ? 'Ativo' : 'Selecionar' }}</span>
-          </div>
-          <span class="opcao-desc">
-            Pedra e verde grama no modo claro ou ardósia e lava laranja no escuro, logo em bloco de ouro e fonte Monocraft.
-          </span>
-          <span class="amostra amostra-mojangles">Saldo atual: R$ 1.250,00</span>
-        </button>
+          <button
+            type="button"
+            class="opcao"
+            role="radio"
+            [attr.aria-checked]="!themeService.isDark()"
+            [class.ativa]="!themeService.isDark()"
+            (click)="escolherAparencia(false)"
+          >
+            <div class="opcao-head">
+              <span class="opcao-titulo">Modo claro</span>
+              <span class="status-tag">{{ !themeService.isDark() ? 'Ativo' : 'Selecionar' }}</span>
+            </div>
+            <p class="opcao-desc">Superfícies claras e alto contraste para uso diurno.</p>
+          </button>
 
-        <button
-          type="button"
-          class="opcao"
-          role="radio"
-          [attr.aria-checked]="themeService.estilo() === 'frutiger-aero'"
-          [class.ativa]="themeService.estilo() === 'frutiger-aero'"
-          (click)="escolherEstilo('frutiger-aero')"
-        >
-          <div class="opcao-head">
-            <span class="opcao-titulo">Frutiger Aero (Windows 7)</span>
-            <span class="status-tag">{{ themeService.estilo() === 'frutiger-aero' ? 'Ativo' : 'Selecionar' }}</span>
+          <button
+            type="button"
+            class="opcao"
+            role="radio"
+            [attr.aria-checked]="themeService.isDark()"
+            [class.ativa]="themeService.isDark()"
+            (click)="escolherAparencia(true)"
+          >
+            <div class="opcao-head">
+              <span class="opcao-titulo">Modo escuro</span>
+              <span class="status-tag">{{ themeService.isDark() ? 'Ativo' : 'Selecionar' }}</span>
+            </div>
+            <p class="opcao-desc">Fundo escuro confortável para ambientes com pouca luz.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Persistência</h2>
+        </div>
+        <div class="panel-body">
+          <p class="nota">
+            Sua preferência de tema e aparência é salva na sua conta e restaurada automaticamente
+            ao entrar. Ao sair da conta, a tela de login retorna ao visual padrão.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <div class="panel style-panel">
+        <div class="panel-header">
+          <h2>Estilo visual</h2>
+          <span class="panel-sub">Define fontes, bordas e paleta</span>
+        </div>
+
+        <div class="panel-body panel-scroll">
+          <div class="opcoes" role="radiogroup" aria-label="Estilo visual">
+            <button
+              type="button"
+              class="opcao"
+              role="radio"
+              [attr.aria-checked]="themeService.estilo() === 'padrao'"
+              [class.ativa]="themeService.estilo() === 'padrao'"
+              (click)="escolherEstilo('padrao')"
+            >
+              <div class="opcao-head">
+                <span class="opcao-titulo">Padrão</span>
+                <span class="status-tag">
+                  {{ themeService.estilo() === 'padrao' ? 'Ativo' : 'Selecionar' }}
+                </span>
+              </div>
+              <p class="opcao-desc">
+                Tipografia Poppins e acabamento limpo, focado em leitura rápida.
+              </p>
+              <div class="amostra amostra-padrao">Saldo mensal: R$ 1.250,00</div>
+            </button>
+
+            <button
+              type="button"
+              class="opcao"
+              role="radio"
+              [attr.aria-checked]="themeService.estilo() === 'mojangles'"
+              [class.ativa]="themeService.estilo() === 'mojangles'"
+              (click)="escolherEstilo('mojangles')"
+            >
+              <div class="opcao-head">
+                <span class="opcao-titulo">Mojanglês</span>
+                <span class="status-tag">
+                  {{ themeService.estilo() === 'mojangles' ? 'Ativo' : 'Selecionar' }}
+                </span>
+              </div>
+              <p class="opcao-desc">
+                Fonte Monocraft pixelada, paleta de pedra do Minecraft, grama no modo claro e lava
+                no modo escuro.
+              </p>
+              <div class="amostra amostra-mojangles">Saldo mensal: R$ 1.250,00</div>
+            </button>
+
+            <button
+              type="button"
+              class="opcao"
+              role="radio"
+              [attr.aria-checked]="themeService.estilo() === 'frutiger-aero'"
+              [class.ativa]="themeService.estilo() === 'frutiger-aero'"
+              (click)="escolherEstilo('frutiger-aero')"
+            >
+              <div class="opcao-head">
+                <span class="opcao-titulo">Frutiger Aero</span>
+                <span class="status-tag">
+                  {{ themeService.estilo() === 'frutiger-aero' ? 'Ativo' : 'Selecionar' }}
+                </span>
+              </div>
+              <p class="opcao-desc">
+                Tipografia Segoe UI do Windows 7, brilho vítreo leve e tons azul-oceano.
+              </p>
+              <div class="amostra amostra-aero">Saldo mensal: R$ 1.250,00</div>
+            </button>
           </div>
-          <span class="opcao-desc">
-            Fontes padrão do Windows 7 (Segoe UI), logo estilo Windows Aero e tons azul-celeste com brilho leve.
-          </span>
-          <span class="amostra amostra-aero">Saldo atual: R$ 1.250,00</span>
-        </button>
+        </div>
       </div>
     </div>
   </div>
-
-  <div class="panel">
-    <div class="panel-header">
-      <h2>Aparência</h2>
-      <span class="header-note">Pode ser combinada com qualquer estilo</span>
-    </div>
-    <div class="panel-body">
-      <div class="opcoes" role="radiogroup" aria-label="Aparência">
-        <button
-          type="button"
-          class="opcao opcao-simples"
-          role="radio"
-          [attr.aria-checked]="!themeService.isDark()"
-          [class.ativa]="!themeService.isDark()"
-          (click)="escolherAparencia(false)"
-        >
-          <div class="opcao-head">
-            <span class="opcao-titulo">Modo claro</span>
-            <span class="status-tag">{{ !themeService.isDark() ? 'Ativo' : 'Selecionar' }}</span>
-          </div>
-          <span class="opcao-desc">Fundo claro, indicado para ambientes iluminados.</span>
-        </button>
-
-        <button
-          type="button"
-          class="opcao opcao-simples"
-          role="radio"
-          [attr.aria-checked]="themeService.isDark()"
-          [class.ativa]="themeService.isDark()"
-          (click)="escolherAparencia(true)"
-        >
-          <div class="opcao-head">
-            <span class="opcao-titulo">Modo escuro</span>
-            <span class="status-tag">{{ themeService.isDark() ? 'Ativo' : 'Selecionar' }}</span>
-          </div>
-          <span class="opcao-desc">Fundo escuro, mais confortável em ambientes com pouca luz.</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <p class="nota">
-    Ao voltar para a tela de login, o estilo visual retorna ao Padrão e recarrega suas preferências ao entrar novamente.
-  </p>
 </section>

@@ -33,6 +33,7 @@ export class Transacoes implements OnInit {
     'Saúde',
     'Educação',
     'Lazer',
+    'Investimentos',
     'Outros',
   ];
 
@@ -81,7 +82,23 @@ export class Transacoes implements OnInit {
       dataOcorrencia: new FormControl(hoje, [Validators.required]),
       tipo: new FormControl<TipoTransacao>('Despesa', [Validators.required]),
       categoria: new FormControl('Alimentação', [Validators.required, Validators.maxLength(50)]),
+      categoriaPersonalizada: new FormControl('', [Validators.maxLength(50)]),
     });
+
+    this.form.get('categoria')?.valueChanges.subscribe((valor) => {
+      const customCtrl = this.form.get('categoriaPersonalizada');
+      if (valor === '__outra__') {
+        customCtrl?.setValidators([Validators.required, Validators.maxLength(50)]);
+      } else {
+        customCtrl?.clearValidators();
+        customCtrl?.setValue('', { emitEvent: false });
+      }
+      customCtrl?.updateValueAndValidity({ emitEvent: false });
+    });
+  }
+
+  get usarCategoriaPersonalizada(): boolean {
+    return this.form.get('categoria')?.value === '__outra__';
   }
 
   ngOnInit(): void {
@@ -128,8 +145,18 @@ export class Transacoes implements OnInit {
       return;
     }
 
-    this.salvando.set(true);
     const raw = this.form.value;
+    const categoriaFinal =
+      raw.categoria === '__outra__'
+        ? String(raw.categoriaPersonalizada ?? '').trim()
+        : String(raw.categoria ?? '').trim();
+
+    if (!categoriaFinal) {
+      this.toastr.error('Informe o nome da categoria.');
+      return;
+    }
+
+    this.salvando.set(true);
 
     this.transacaoService
       .criar({
@@ -137,13 +164,20 @@ export class Transacoes implements OnInit {
         valor: Number(raw.valor),
         dataOcorrencia: raw.dataOcorrencia,
         tipo: raw.tipo,
-        categoria: raw.categoria.trim(),
+        categoria: categoriaFinal,
       })
       .subscribe({
         next: () => {
           this.salvando.set(false);
           this.toastr.success('Transação registrada!');
-          this.form.patchValue({ descricao: '', valor: null });
+          this.form.patchValue({
+            descricao: '',
+            valor: null,
+            categoriaPersonalizada: '',
+          });
+          if (raw.categoria === '__outra__') {
+            this.form.patchValue({ categoria: 'Outros' });
+          }
           this.buscarTransacoes();
         },
         error: (err) => {

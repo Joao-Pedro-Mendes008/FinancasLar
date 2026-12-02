@@ -74,6 +74,11 @@ export interface ResumoMercado {
   disponivel: boolean;
 }
 
+export interface PontoHistorico {
+  data: string;
+  preco: number;
+}
+
 export interface CotacaoAtivo {
   ticker: string;
   nome: string;
@@ -83,4 +88,5 @@ export interface CotacaoAtivo {
   atualizadoEm: string;
   disponivel: boolean;
   observacao: string | null;
+  historico?: PontoHistorico[];
 }
