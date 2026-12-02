@@ -4,7 +4,11 @@
       <div class="brand-context">
         <a routerLink="/painel" class="brand">
           @if (themeService.estilo() === 'mojangles') {
-            <img src="/images/gold-block.png" alt="FinançasLar" class="brand-logo-icon" />
+            <img
+              [src]="themeService.isDark() ? '/images/gold-block.png' : '/images/grass-block.png'"
+              alt="FinançasLar"
+              class="brand-logo-icon"
+            />
             <span class="brand-name">FinançasLar</span>
           } @else if (themeService.estilo() === 'frutiger-aero') {
             <img src="/svg/win-aero-logo.svg" alt="FinançasLar" class="brand-logo-icon" />

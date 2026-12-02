@@ -18,11 +18,6 @@ export class Personalizar {
     this.salvarPreferenciasNoServidor();
   }
 
-  escolherAparencia(escuro: boolean): void {
-    this.themeService.setDark(escuro);
-    this.salvarPreferenciasNoServidor();
-  }
-
   private salvarPreferenciasNoServidor(): void {
     this.authService
       .atualizarTema(this.themeService.estilo(), this.themeService.isDark())

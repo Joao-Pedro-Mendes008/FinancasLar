@@ -2,7 +2,7 @@
   <div class="workspace-header">
     <div>
       <h1>Personalizar</h1>
-      <p class="subtitle">Escolha a estética do sistema e o modo claro ou escuro.</p>
+      <p class="subtitle">Escolha a estética visual do sistema.</p>
     </div>
   </div>
 
@@ -10,55 +10,13 @@
     <aside class="workspace-rail">
       <div class="panel">
         <div class="panel-header">
-          <h2>Aparência</h2>
-          <span class="panel-sub">Modo claro ou escuro</span>
-        </div>
-
-        <div
-          class="panel-body opcoes-aparencia"
-          role="radiogroup"
-          aria-label="Aparência"
-        >
-          <button
-            type="button"
-            class="opcao"
-            role="radio"
-            [attr.aria-checked]="!themeService.isDark()"
-            [class.ativa]="!themeService.isDark()"
-            (click)="escolherAparencia(false)"
-          >
-            <div class="opcao-head">
-              <span class="opcao-titulo">Modo claro</span>
-              <span class="status-tag">{{ !themeService.isDark() ? 'Ativo' : 'Selecionar' }}</span>
-            </div>
-            <p class="opcao-desc">Superfícies claras e alto contraste para uso diurno.</p>
-          </button>
-
-          <button
-            type="button"
-            class="opcao"
-            role="radio"
-            [attr.aria-checked]="themeService.isDark()"
-            [class.ativa]="themeService.isDark()"
-            (click)="escolherAparencia(true)"
-          >
-            <div class="opcao-head">
-              <span class="opcao-titulo">Modo escuro</span>
-              <span class="status-tag">{{ themeService.isDark() ? 'Ativo' : 'Selecionar' }}</span>
-            </div>
-            <p class="opcao-desc">Fundo escuro confortável para ambientes com pouca luz.</p>
-          </button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
           <h2>Persistência</h2>
         </div>
         <div class="panel-body">
           <p class="nota">
-            Sua preferência de tema e aparência é salva na sua conta e restaurada automaticamente
-            ao entrar. Ao sair da conta, a tela de login retorna ao visual padrão.
+            Sua preferência de tema visual e do modo claro/escuro (alternado pelo botão no cabeçalho
+            superior) é salva na sua conta e restaurada automaticamente ao entrar. Ao sair da conta,
+            a tela de login retorna ao visual padrão.
           </p>
         </div>
       </div>
