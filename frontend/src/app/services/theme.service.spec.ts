@@ -4,12 +4,12 @@ import { ThemeService } from './theme.service';
 describe('ThemeService', () => {
   beforeEach(() => {
     localStorage.clear();
-    document.documentElement.classList.remove('dark-theme', 'theme-mojangles');
+    document.documentElement.classList.remove('dark-theme', 'theme-mojangles', 'theme-frutiger-aero');
   });
 
   afterEach(() => {
     localStorage.clear();
-    document.documentElement.classList.remove('dark-theme', 'theme-mojangles');
+    document.documentElement.classList.remove('dark-theme', 'theme-mojangles', 'theme-frutiger-aero');
   });
 
   it('should toggle dark theme and persist in localStorage', () => {
@@ -27,7 +27,7 @@ describe('ThemeService', () => {
     expect(localStorage.getItem('financaslar_theme')).toBe('light');
   });
 
-  it('should switch visual style independently from light/dark mode', () => {
+  it('should switch between mojangles, frutiger-aero and padrao independently from dark mode', () => {
     const service = TestBed.inject(ThemeService);
     expect(service.estilo()).toBe('padrao');
 
@@ -35,11 +35,21 @@ describe('ThemeService', () => {
     service.setDark(true);
     const root = document.documentElement.classList;
     expect(root.contains('theme-mojangles')).toBe(true);
+    expect(root.contains('theme-frutiger-aero')).toBe(false);
     expect(root.contains('dark-theme')).toBe(true);
     expect(localStorage.getItem('financaslar_style')).toBe('mojangles');
 
-    service.setEstilo('padrao');
+    service.setEstilo('frutiger-aero');
     expect(root.contains('theme-mojangles')).toBe(false);
+    expect(root.contains('theme-frutiger-aero')).toBe(true);
     expect(root.contains('dark-theme')).toBe(true);
+    expect(localStorage.getItem('financaslar_style')).toBe('frutiger-aero');
+
+    service.resetarEstilo();
+    expect(service.estilo()).toBe('padrao');
+    expect(root.contains('theme-mojangles')).toBe(false);
+    expect(root.contains('theme-frutiger-aero')).toBe(false);
+    expect(root.contains('dark-theme')).toBe(true);
+    expect(localStorage.getItem('financaslar_style')).toBe('padrao');
   });
 });

@@ -30,11 +30,26 @@
         [class.ativa]="themeService.estilo() === 'mojangles'"
         (click)="escolherEstilo('mojangles')"
       >
-        <span class="opcao-titulo">Mojanglês</span>
+        <span class="opcao-titulo">Mojanglês (Minecraft)</span>
         <span class="opcao-desc">
-          Fonte pixelada inspirada em Minecraft, bordas duras e botões em relevo de bloco.
+          Paleta em tons de pedra e lava laranja claro, logo em bloco de ouro, fonte Monocraft e estética pixelada.
         </span>
         <span class="amostra amostra-mojangles">Saldo atual: R$ 1.250,00</span>
+      </button>
+
+      <button
+        type="button"
+        class="opcao"
+        role="radio"
+        [attr.aria-checked]="themeService.estilo() === 'frutiger-aero'"
+        [class.ativa]="themeService.estilo() === 'frutiger-aero'"
+        (click)="escolherEstilo('frutiger-aero')"
+      >
+        <span class="opcao-titulo">Frutiger Aero (Windows 7)</span>
+        <span class="opcao-desc">
+          Fontes padrão do Windows 7 (Segoe UI), logo estilo Windows Aero e tons azul-celeste com brilho leve.
+        </span>
+        <span class="amostra amostra-aero">Saldo atual: R$ 1.250,00</span>
       </button>
     </div>
   </div>
@@ -69,7 +84,6 @@
   </div>
 
   <p class="nota">
-    O estilo e a aparência podem ser combinados livremente. Os dois também valem para as telas de login e
-    cadastro.
+    O estilo e a aparência podem ser combinados livremente. Ao voltar para a tela de login, o estilo retorna ao Padrão.
   </p>
 </section>

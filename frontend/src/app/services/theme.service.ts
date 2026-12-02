@@ -3,7 +3,7 @@ import { Injectable, signal } from '@angular/core';
 const THEME_KEY = 'financaslar_theme';
 const STYLE_KEY = 'financaslar_style';
 
-export type EstiloVisual = 'padrao' | 'mojangles';
+export type EstiloVisual = 'padrao' | 'mojangles' | 'frutiger-aero';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +18,10 @@ export class ThemeService {
 
   initTheme(): void {
     this.applyTheme(this.readSaved(THEME_KEY) === 'dark');
-    this.applyEstilo(this.readSaved(STYLE_KEY) === 'mojangles' ? 'mojangles' : 'padrao');
+    const savedEstilo = this.readSaved(STYLE_KEY);
+    const estiloValido: EstiloVisual =
+      savedEstilo === 'mojangles' || savedEstilo === 'frutiger-aero' ? savedEstilo : 'padrao';
+    this.applyEstilo(estiloValido);
   }
 
   toggle(): void {
@@ -35,6 +38,10 @@ export class ThemeService {
     this.save(STYLE_KEY, estilo);
   }
 
+  resetarEstilo(): void {
+    this.setEstilo('padrao');
+  }
+
   private applyTheme(dark: boolean): void {
     this.isDark.set(dark);
     if (typeof document !== 'undefined') {
@@ -47,7 +54,9 @@ export class ThemeService {
   private applyEstilo(estilo: EstiloVisual): void {
     this.estilo.set(estilo);
     if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('theme-mojangles', estilo === 'mojangles');
+      const classes = document.documentElement.classList;
+      classes.toggle('theme-mojangles', estilo === 'mojangles');
+      classes.toggle('theme-frutiger-aero', estilo === 'frutiger-aero');
     }
   }
 

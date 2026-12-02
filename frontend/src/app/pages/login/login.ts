@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { DefaultLoginLayout } from '../../components/default-login-layout/default-login-layout';
 import { PrimaryInput } from '../../components/primary-input/primary-input';
 import { AuthService } from '../../services/auth.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   imports: [DefaultLoginLayout, ReactiveFormsModule, PrimaryInput],
@@ -12,7 +13,8 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './login.scss',
   templateUrl: './login.html',
 })
-export class Login {
+export class Login implements OnInit {
+  private readonly themeService = inject(ThemeService);
   loginForm: FormGroup;
   carregando = false;
   mostrarAjudaSenha = false;
@@ -26,6 +28,10 @@ export class Login {
       email: new FormControl('', [Validators.required, Validators.email]),
       password: new FormControl('', [Validators.required, Validators.minLength(6)]),
     });
+  }
+
+  ngOnInit(): void {
+    this.themeService.resetarEstilo();
   }
 
   submit(): void {

@@ -2,7 +2,15 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a routerLink="/painel" class="brand" (click)="fecharMenu()">
-        <img src="/images/Logo.png" alt="FinançasLar" class="brand-logo" />
+        @if (themeService.estilo() === 'mojangles') {
+          <img src="/images/gold-block.png" alt="FinançasLar" class="brand-logo brand-logo-icon" />
+          <span class="brand-name">FinançasLar</span>
+        } @else if (themeService.estilo() === 'frutiger-aero') {
+          <img src="/svg/win-aero-logo.svg" alt="FinançasLar" class="brand-logo brand-logo-icon" />
+          <span class="brand-name">FinançasLar</span>
+        } @else {
+          <img src="/images/Logo.png" alt="FinançasLar" class="brand-logo" />
+        }
       </a>
 
       <button

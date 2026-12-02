@@ -87,11 +87,50 @@ a {
 }
 
 /* ------------------------------------------------------------------
-   Estilo "Mojanglês": fonte Monocraft (SIL OFL 1.1) e estética pixelada
+   Estilo "Mojanglês": pedra do Minecraft + laranja claro (lava)
    ------------------------------------------------------------------ */
 html.theme-mojangles {
   --font-main: "Monocraft", "Courier New", monospace;
+  --gray-background: #a3a3a3;
+  --card-bg: #c6c6c6;
+  --gray-secondary-bg: #b2b2b2;
+  --border-color: #555555;
+  --border-input: #555555;
+  --primary-color: #f08a24;
+  --primary-hover: #ff9f38;
+  --primary-soft: #dfd0be;
+  --secondary-color: #d96b14;
+  --text-dark: #1d1d1d;
+  --text-color: #2c2c2c;
+  --text-muted: #4a4a4a;
+  --danger-color: #c93b2b;
+  --danger-soft: #dfc4c0;
+  --danger-border: #8c3b32;
+  --warning-color: #c2780e;
+  --warning-soft: #e2d5be;
+  --muted-badge-bg: #a9a9a9;
   font-size: 14px;
+
+  &.dark-theme {
+    --gray-background: #262626;
+    --card-bg: #383838;
+    --gray-secondary-bg: #474747;
+    --border-color: #1c1c1c;
+    --border-input: #222222;
+    --primary-color: #ff9c38;
+    --primary-hover: #ffb25c;
+    --primary-soft: #4e3824;
+    --secondary-color: #ffb25c;
+    --text-dark: #f2f2f2;
+    --text-color: #d8d8d8;
+    --text-muted: #a8a8a8;
+    --danger-color: #f06e62;
+    --danger-soft: #4a2a27;
+    --danger-border: #7a3e38;
+    --warning-color: #f5b951;
+    --warning-soft: #4a3c22;
+    --muted-badge-bg: #4f4f4f;
+  }
 
   body,
   * {
@@ -112,7 +151,6 @@ html.theme-mojangles {
     animation-duration: 0s !important;
   }
 
-  /* Superfícies com borda dura e sombra sem desfoque */
   .card,
   .alert-item,
   .member-card,
@@ -130,7 +168,6 @@ html.theme-mojangles {
     box-shadow: none !important;
   }
 
-  /* Botões e campos com bisel estilo bloco */
   button:not(.menu-toggle):not(.forgot-password):not(.btn-text):not(.btn-link) {
     border-width: 2px !important;
     border-style: solid;
@@ -168,7 +205,6 @@ html.theme-mojangles {
     font-weight: 700;
   }
 
-  /* A fonte monoespaçada é mais larga: reduz o texto corrido */
   .subtitle,
   .card-note,
   td,
@@ -176,5 +212,72 @@ html.theme-mojangles {
   p,
   li {
     font-size: 0.92em;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Estilo "Frutiger Aero": fontes Windows 7 (Segoe UI) e brilho leve
+   ------------------------------------------------------------------ */
+html.theme-frutiger-aero {
+  --font-main: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --gray-background: #dff2fb;
+  --card-bg: #f7fcff;
+  --gray-secondary-bg: #e8f5fc;
+  --primary-color: #0091d5;
+  --primary-hover: #007ab8;
+  --primary-soft: #d6eefc;
+  --secondary-color: #0c5d8a;
+  --border-color: #95cde8;
+  --border-input: #85c2e0;
+  --text-dark: #103247;
+  --text-color: #2b4d63;
+  --text-muted: #56798f;
+  --danger-color: #c74136;
+  --danger-soft: #fce8e6;
+  --danger-border: #e5b3ae;
+  --warning-color: #b57414;
+  --warning-soft: #fef4df;
+  --muted-badge-bg: #d9eaf5;
+
+  &.dark-theme {
+    --gray-background: #0b1c29;
+    --card-bg: #122a3d;
+    --gray-secondary-bg: #193850;
+    --primary-color: #2cb6f5;
+    --primary-hover: #52c6fa;
+    --primary-soft: #173e59;
+    --secondary-color: #8ad8ff;
+    --border-color: #255170;
+    --border-input: #2c6084;
+    --text-dark: #edf7ff;
+    --text-color: #c2dfef;
+    --text-muted: #8ab1c7;
+    --danger-color: #f07b72;
+    --danger-soft: #3a1f24;
+    --danger-border: #6b353c;
+    --warning-color: #f2b755;
+    --warning-soft: #382e18;
+    --muted-badge-bg: #1d4360;
+  }
+
+  .topbar {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 60%);
+  }
+
+  .card {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 40%);
+  }
+
+  .btn-primary {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.08) 50%,
+      rgba(0, 0, 0, 0.08) 51%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 2px 6px rgba(0, 90, 145, 0.22);
   }
 }
