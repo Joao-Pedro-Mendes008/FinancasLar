@@ -87,7 +87,7 @@ a {
 }
 
 /* ------------------------------------------------------------------
-   Estilo "Mojanglês": pedra do Minecraft + laranja claro (lava)
+   Estilo "Mojanglês": pedra + grama (claro) / ardósia + lava (escuro)
    ------------------------------------------------------------------ */
 html.theme-mojangles {
   --font-main: "Monocraft", "Courier New", monospace;
@@ -96,10 +96,10 @@ html.theme-mojangles {
   --gray-secondary-bg: #b2b2b2;
   --border-color: #555555;
   --border-input: #555555;
-  --primary-color: #f08a24;
-  --primary-hover: #ff9f38;
-  --primary-soft: #dfd0be;
-  --secondary-color: #d96b14;
+  --primary-color: #5b9a2f;
+  --primary-hover: #4d8526;
+  --primary-soft: #cfd9c7;
+  --secondary-color: #2f5c14;
   --text-dark: #1d1d1d;
   --text-color: #2c2c2c;
   --text-muted: #4a4a4a;
@@ -220,24 +220,24 @@ html.theme-mojangles {
    ------------------------------------------------------------------ */
 html.theme-frutiger-aero {
   --font-main: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  --gray-background: #dff2fb;
-  --card-bg: #f7fcff;
-  --gray-secondary-bg: #e8f5fc;
-  --primary-color: #0091d5;
-  --primary-hover: #007ab8;
-  --primary-soft: #d6eefc;
-  --secondary-color: #0c5d8a;
-  --border-color: #95cde8;
-  --border-input: #85c2e0;
-  --text-dark: #103247;
-  --text-color: #2b4d63;
-  --text-muted: #56798f;
+  --gray-background: #b8d3e3;
+  --card-bg: #d3e5f0;
+  --gray-secondary-bg: #c4dae8;
+  --primary-color: #0b7cb8;
+  --primary-hover: #086799;
+  --primary-soft: #b6d8ec;
+  --secondary-color: #094b73;
+  --border-color: #6b9ab8;
+  --border-input: #5e8fae;
+  --text-dark: #0e2636;
+  --text-color: #203d50;
+  --text-muted: #426175;
   --danger-color: #c74136;
   --danger-soft: #fce8e6;
   --danger-border: #e5b3ae;
   --warning-color: #b57414;
   --warning-soft: #fef4df;
-  --muted-badge-bg: #d9eaf5;
+  --muted-badge-bg: #bfd5e3;
 
   &.dark-theme {
     --gray-background: #0b1c29;
@@ -266,6 +266,7 @@ html.theme-frutiger-aero {
 
   .card {
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 40%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(10, 42, 66, 0.12);
   }
 
   .btn-primary {
