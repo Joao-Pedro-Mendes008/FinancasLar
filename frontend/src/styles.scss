@@ -91,24 +91,24 @@ a {
    ------------------------------------------------------------------ */
 html.theme-mojangles {
   --font-main: "Monocraft", "Courier New", monospace;
-  --gray-background: #a3a3a3;
-  --card-bg: #c6c6c6;
-  --gray-secondary-bg: #b2b2b2;
-  --border-color: #555555;
-  --border-input: #555555;
+  --gray-background: #e4e4e4;
+  --card-bg: #f4f4f4;
+  --gray-secondary-bg: #eaeaea;
+  --border-color: #8c8c8c;
+  --border-input: #8c8c8c;
   --primary-color: #5b9a2f;
   --primary-hover: #4d8526;
-  --primary-soft: #cfd9c7;
+  --primary-soft: #e2eed9;
   --secondary-color: #2f5c14;
   --text-dark: #1d1d1d;
   --text-color: #2c2c2c;
   --text-muted: #4a4a4a;
   --danger-color: #c93b2b;
-  --danger-soft: #dfc4c0;
-  --danger-border: #8c3b32;
-  --warning-color: #c2780e;
-  --warning-soft: #e2d5be;
-  --muted-badge-bg: #a9a9a9;
+  --danger-soft: #f2dedc;
+  --danger-border: #b86a62;
+  --warning-color: #b56f0c;
+  --warning-soft: #f5ebd8;
+  --muted-badge-bg: #dcdcdc;
   font-size: 14px;
 
   &.dark-theme {
