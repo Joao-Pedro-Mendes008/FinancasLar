@@ -45,6 +45,10 @@
 
 .score-gauge {
   flex: 0 0 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 
   svg {
     width: 100%;
@@ -82,9 +86,10 @@
     font-weight: 700;
   }
 
-  .gauge-label {
-    fill: $text-muted;
-    font-size: 11px;
+  .gauge-caption {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: $text-muted;
   }
 }
 

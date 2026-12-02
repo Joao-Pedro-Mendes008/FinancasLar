@@ -150,21 +150,19 @@
               <a routerLink="/perfil" class="inline-link">Ajustar</a>
             </div>
             <div class="gauge-wrap">
-              <svg viewBox="0 0 180 105" class="gauge-svg" aria-label="Score de crédito">
-                <path d="M 32 88 A 58 58 0 0 1 148 88" class="gauge-track" />
+              <svg viewBox="0 0 180 94" class="gauge-svg" aria-label="Score de crédito">
+                <path d="M 32 82 A 58 58 0 0 1 148 82" class="gauge-track" />
                 <path
-                  d="M 32 88 A 58 58 0 0 1 148 88"
+                  d="M 32 82 A 58 58 0 0 1 148 82"
                   class="gauge-fill"
                   [style.stroke-dasharray]="gaugeScore().arcoTotal"
                   [style.stroke-dashoffset]="gaugeScore().offset"
                 />
-                <text x="90" y="72" text-anchor="middle" class="gauge-value tabular-nums">
+                <text x="90" y="74" text-anchor="middle" class="gauge-value tabular-nums">
                   {{ gaugeScore().score }}
                 </text>
-                <text x="90" y="90" text-anchor="middle" class="gauge-label">
-                  {{ classificacaoScore() }} · / 1000
-                </text>
               </svg>
+              <span class="gauge-caption tabular-nums">{{ classificacaoScore() }} · / 1000</span>
             </div>
           </div>
         </div>

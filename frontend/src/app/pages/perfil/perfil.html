@@ -42,7 +42,7 @@
         <div class="panel-body panel-scroll">
           <div class="score-overview">
             <div class="score-gauge">
-              <svg viewBox="0 0 180 104" role="img" aria-label="Medidor de Score de Crédito">
+              <svg viewBox="0 0 180 96" role="img" aria-label="Medidor de Score de Crédito">
                 <path
                   class="gauge-track"
                   d="M 20 86 A 70 70 0 0 1 160 86"
@@ -62,11 +62,11 @@
                     220 - ((scoreAtual() > 1000 ? 1000 : scoreAtual() < 0 ? 0 : scoreAtual()) / 1000) * 220
                   "
                 />
-                <text x="90" y="72" text-anchor="middle" class="gauge-value tabular-nums">
+                <text x="90" y="78" text-anchor="middle" class="gauge-value tabular-nums">
                   {{ scoreAtual() }}
                 </text>
-                <text x="90" y="90" text-anchor="middle" class="gauge-label">de 1000</text>
               </svg>
+              <span class="gauge-caption">de 1000</span>
             </div>
 
             <div class="score-details">
