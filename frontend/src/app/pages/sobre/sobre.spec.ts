@@ -17,7 +17,7 @@ describe('Sobre', () => {
     await fixture.whenStable();
   });
 
-  it('should display all five team members', () => {
+  it('should list all five team members without card containers', () => {
     const names = component.integrantes.map((i) => i.nome);
     expect(names).toEqual([
       'Maxwell',
@@ -26,5 +26,8 @@ describe('Sobre', () => {
       'Gabriel',
       'João Pedro Mendes Fernandes',
     ]);
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.integrante').length).toBe(5);
+    expect(root.querySelector('.card')).toBeNull();
   });
 });

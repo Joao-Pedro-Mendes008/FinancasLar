@@ -20,7 +20,7 @@
 .card {
   background-color: $card-bg;
   border: 1px solid $border-color;
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 15px 16px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
 
@@ -58,7 +58,7 @@
   select {
     background-color: $gray-secondary-bg;
     border: 1px solid $border-input;
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 10px 12px;
     font-size: 14px;
     color: $text-dark;
@@ -73,7 +73,7 @@
 .btn-primary {
   width: 100%;
   padding: 10px 18px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: none;
   background-color: $primary-color;
   color: #ffffff;
@@ -121,7 +121,7 @@
     background-color: $gray-secondary-bg;
     border: 1px solid $border-input;
     color: $text-dark;
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 7px 10px;
     font-size: 13px;
   }
@@ -129,7 +129,7 @@
 
 .btn-outline {
   padding: 8px 13px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid $primary-color;
   background-color: transparent;
   color: $primary-color;
@@ -155,7 +155,7 @@
 .type-pills {
   display: flex;
   border: 1px solid $border-color;
-  border-radius: 6px;
+  border-radius: 4px;
   overflow: hidden;
 
   button {
@@ -179,7 +179,7 @@
   background-color: $gray-secondary-bg;
   border: 1px solid $border-input;
   color: $text-dark;
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 8px 12px;
   font-size: 13px;
   min-width: 210px;
@@ -196,7 +196,7 @@
   flex-wrap: wrap;
   background-color: $gray-secondary-bg;
   padding: 12px 16px;
-  border-radius: 6px;
+  border-radius: 4px;
   margin-bottom: 16px;
   font-size: 14px;
 

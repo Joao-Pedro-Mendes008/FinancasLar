@@ -5,6 +5,7 @@ import { Alertas } from './pages/alertas/alertas';
 import { Login } from './pages/login/login';
 import { Painel } from './pages/painel/painel';
 import { Perfil } from './pages/perfil/perfil';
+import { Personalizar } from './pages/personalizar/personalizar';
 import { Signup } from './pages/signup/signup';
 import { Sobre } from './pages/sobre/sobre';
 import { Transacoes } from './pages/transacoes/transacoes';
@@ -34,6 +35,7 @@ export const routes: Routes = [
       { path: 'transacoes', component: Transacoes },
       { path: 'alertas', component: Alertas },
       { path: 'perfil', component: Perfil },
+      { path: 'personalizar', component: Personalizar },
       { path: 'sobre', component: Sobre },
     ],
   },

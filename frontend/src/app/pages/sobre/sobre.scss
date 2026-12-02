@@ -1,113 +1,89 @@
 @use '../../../styles/variables.scss' as *;
 
-.sobre-page {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.sobre {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 8px 0 24px;
+  color: $text-color;
+  line-height: 1.7;
+  font-size: 15px;
 }
 
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+.sobre-topo {
+  padding-bottom: 20px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid $primary-color;
 
   h1 {
-    color: $secondary-color;
-    font-size: 1.5rem;
+    font-size: 1.9rem;
     font-weight: 700;
+    color: $secondary-color;
+    margin-bottom: 10px;
   }
 
-  .subtitle {
-    color: $text-color;
-    font-size: 14px;
-  }
-}
-
-.btn-secondary {
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  background-color: $card-bg;
-  border: 1px solid $primary-color;
-  color: $primary-color;
-  font-size: 13.5px;
-  font-weight: 600;
-
-  &:hover {
-    background-color: $primary-soft;
-  }
-}
-
-.card {
-  background-color: $card-bg;
-  border: 1px solid $border-color;
-  border-radius: 6px;
-  padding: 16px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
-}
-
-.intro-card {
-  h2 {
+  .lead {
     font-size: 1.05rem;
+    color: $text-dark;
+  }
+}
+
+section {
+  margin-top: 28px;
+
+  h2 {
+    font-size: 1.15rem;
     font-weight: 600;
     color: $secondary-color;
-    margin-bottom: 8px;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid $border-color;
   }
 
-  p {
-    font-size: 14px;
-    line-height: 1.55;
-    color: $text-color;
+  p + p {
+    margin-top: 12px;
+  }
+
+  a {
+    color: $primary-color;
+    font-weight: 600;
+    text-decoration: underline;
   }
 }
 
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 12px;
-}
-
-.member-card {
+.equipe {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
 
-  .avatar {
-    width: 46px;
-    height: 46px;
-    border-radius: 8px;
-    background-color: $primary-color;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 15px;
-    flex-shrink: 0;
+  .integrante {
+    padding: 14px 0;
+    border-bottom: 1px solid $border-color;
+
+    &:last-child {
+      border-bottom: none;
+    }
   }
 
-  .member-info {
+  dt {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin-bottom: 4px;
+  }
 
-    h3 {
-      font-size: 15px;
-      font-weight: 600;
-      color: $text-dark;
-    }
+  .nome {
+    font-weight: 600;
+    color: $text-dark;
+    font-size: 1.02rem;
+  }
 
-    .role-badge {
-      display: inline-block;
-      align-self: flex-start;
-      background-color: $primary-soft;
-      color: $secondary-color;
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 3px 9px;
-      border-radius: 4px;
-    }
+  .area {
+    font-size: 0.88rem;
+    color: $primary-color;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
   }
 }

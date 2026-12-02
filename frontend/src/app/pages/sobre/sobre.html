@@ -1,32 +1,67 @@
-<section class="sobre-page">
-  <div class="page-header">
-    <div>
-      <h1>Sobre nós</h1>
-      <p class="subtitle">
-        Conheça os integrantes responsáveis pelo desenvolvimento e organização do FinançasLar.
-      </p>
-    </div>
-    <a routerLink="/painel" class="btn-secondary">Voltar ao painel</a>
-  </div>
-
-  <div class="card intro-card">
-    <h2>O projeto</h2>
-    <p>
-      O <strong>FinançasLar</strong> nasceu com a proposta de oferecer um controle financeiro
-      residencial direto, stateless e acessível, reunindo lançamentos de receitas e despesas,
-      acompanhamento do score de crédito e alertas de ativos da bolsa com indicadores de mercado.
+<article class="sobre">
+  <header class="sobre-topo">
+    <h1>Sobre o FinançasLar</h1>
+    <p class="lead">
+      O FinançasLar é uma aplicação web para organizar as finanças de uma casa: o que entra, o que sai
+      e como o mercado está se comportando para quem acompanha alguns investimentos. Foi desenvolvida
+      por uma equipe de cinco pessoas, cada uma responsável por uma parte do trabalho.
     </p>
-  </div>
+  </header>
 
-  <div class="team-grid">
-    @for (membro of integrantes; track membro.nome) {
-      <div class="card member-card">
-        <div class="avatar">{{ membro.iniciais }}</div>
-        <div class="member-info">
-          <h3>{{ membro.nome }}</h3>
-          <span class="role-badge">{{ membro.funcao }}</span>
+  <section>
+    <h2>O que o sistema faz</h2>
+    <p>
+      O usuário registra receitas e despesas informando descrição, valor, data e categoria, e pode
+      consultar o histórico completo ou filtrar por período. A tela de visão geral soma os lançamentos,
+      calcula o saldo e mostra quais categorias concentram mais gastos.
+    </p>
+    <p>
+      Também é possível cadastrar alertas de preço para ativos da bolsa, informando o código do ativo, o
+      valor desejado e se a intenção é comprar ou vender. Quando a cotação atual alcança o valor definido,
+      o alerta é destacado na lista. O perfil do usuário guarda ainda um score de crédito, de 0 a 1000,
+      que é informado e atualizado por ele mesmo.
+    </p>
+  </section>
+
+  <section>
+    <h2>Como foi construído</h2>
+    <p>
+      A interface é uma aplicação Angular publicada separadamente do servidor. O servidor é uma API REST
+      em Spring Boot, ligada a um banco PostgreSQL. A autenticação é feita por token JWT enviado a cada
+      requisição, sem sessão guardada no servidor, o que permite que a API seja reiniciada ou replicada
+      sem derrubar o login de ninguém. As senhas são armazenadas com hash BCrypt e a conta é bloqueada
+      após cinco tentativas de acesso incorretas.
+    </p>
+    <p>
+      Os dados de cada pessoa ficam isolados: todas as consultas e exclusões verificam o dono do registro
+      antes de executar. Para dados externos, o servidor consulta a AwesomeAPI (dólar, euro e bitcoin), a
+      BrasilAPI (Selic, CDI e IPCA) e a brapi.dev (cotações de ações). Se algum desses serviços estiver
+      fora do ar, o restante do sistema continua funcionando normalmente.
+    </p>
+  </section>
+
+  <section>
+    <h2>Equipe</h2>
+    <dl class="equipe">
+      @for (membro of integrantes; track membro.nome) {
+        <div class="integrante">
+          <dt>
+            <span class="nome">{{ membro.nome }}</span>
+            <span class="area">{{ membro.area }}</span>
+          </dt>
+          <dd>{{ membro.descricao }}</dd>
         </div>
-      </div>
-    }
-  </div>
-</section>
+      }
+    </dl>
+  </section>
+
+  <section>
+    <h2>Créditos</h2>
+    <p>
+      O estilo visual opcional “Mojanglês”, disponível em
+      <a routerLink="/personalizar">Personalizar</a>, usa a fonte Monocraft, de Idrees Hassan, distribuída
+      sob a licença SIL Open Font License 1.1. A fonte é uma recriação feita pela comunidade inspirada no
+      visual de Minecraft e não tem vínculo com a Mojang.
+    </p>
+  </section>
+</article>

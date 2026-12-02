@@ -1,0 +1,75 @@
+<section class="personalizar-page">
+  <div class="page-header">
+    <h1>Personalizar</h1>
+    <p class="subtitle">
+      Escolha como o site deve ser exibido. As preferências ficam salvas neste navegador.
+    </p>
+  </div>
+
+  <div class="grupo">
+    <h2>Estilo</h2>
+    <div class="opcoes" role="radiogroup" aria-label="Estilo visual">
+      <button
+        type="button"
+        class="opcao"
+        role="radio"
+        [attr.aria-checked]="themeService.estilo() === 'padrao'"
+        [class.ativa]="themeService.estilo() === 'padrao'"
+        (click)="escolherEstilo('padrao')"
+      >
+        <span class="opcao-titulo">Padrão</span>
+        <span class="opcao-desc">Fonte Poppins e visual limpo, com cantos suavemente arredondados.</span>
+        <span class="amostra amostra-padrao">Saldo atual: R$ 1.250,00</span>
+      </button>
+
+      <button
+        type="button"
+        class="opcao"
+        role="radio"
+        [attr.aria-checked]="themeService.estilo() === 'mojangles'"
+        [class.ativa]="themeService.estilo() === 'mojangles'"
+        (click)="escolherEstilo('mojangles')"
+      >
+        <span class="opcao-titulo">Mojanglês</span>
+        <span class="opcao-desc">
+          Fonte pixelada inspirada em Minecraft, bordas duras e botões em relevo de bloco.
+        </span>
+        <span class="amostra amostra-mojangles">Saldo atual: R$ 1.250,00</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="grupo">
+    <h2>Aparência</h2>
+    <div class="opcoes" role="radiogroup" aria-label="Aparência">
+      <button
+        type="button"
+        class="opcao opcao-simples"
+        role="radio"
+        [attr.aria-checked]="!themeService.isDark()"
+        [class.ativa]="!themeService.isDark()"
+        (click)="escolherAparencia(false)"
+      >
+        <span class="opcao-titulo">Modo claro</span>
+        <span class="opcao-desc">Fundo claro, indicado para ambientes iluminados.</span>
+      </button>
+
+      <button
+        type="button"
+        class="opcao opcao-simples"
+        role="radio"
+        [attr.aria-checked]="themeService.isDark()"
+        [class.ativa]="themeService.isDark()"
+        (click)="escolherAparencia(true)"
+      >
+        <span class="opcao-titulo">Modo escuro</span>
+        <span class="opcao-desc">Fundo escuro, mais confortável em ambientes com pouca luz.</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="nota">
+    O estilo e a aparência podem ser combinados livremente. Os dois também valem para as telas de login e
+    cadastro.
+  </p>
+</section>

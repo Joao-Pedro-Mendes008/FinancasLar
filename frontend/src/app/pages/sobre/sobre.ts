@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 
 interface Integrante {
   nome: string;
-  funcao: string;
-  iniciais: string;
+  area: string;
+  descricao: string;
 }
 
 @Component({
@@ -17,28 +17,33 @@ export class Sobre {
   readonly integrantes: Integrante[] = [
     {
       nome: 'Maxwell',
-      funcao: 'Documentação e Levantamento de Requisitos',
-      iniciais: 'MX',
+      area: 'Documentação e Levantamento de Requisitos',
+      descricao:
+        'Conduziu o levantamento do que a aplicação precisa fazer e registrou esses pontos na documentação do projeto, servindo de referência para as demais frentes.',
     },
     {
       nome: 'Ennzo',
-      funcao: 'Documentação e Levantamento de Requisitos',
-      iniciais: 'EN',
+      area: 'Documentação e Levantamento de Requisitos',
+      descricao:
+        'Atuou junto ao Maxwell na definição dos requisitos e na escrita da documentação, mantendo o escopo do sistema coerente com o que foi combinado.',
     },
     {
       nome: 'Matheus Barros',
-      funcao: 'Design e Frontend',
-      iniciais: 'MB',
+      area: 'Design e Frontend',
+      descricao:
+        'Definiu a identidade visual, a paleta de cores e a organização das telas, e implementou a interface em Angular.',
     },
     {
       nome: 'Gabriel',
-      funcao: 'Banco de Dados',
-      iniciais: 'GB',
+      area: 'Banco de Dados',
+      descricao:
+        'Modelou as tabelas de usuários, transações e alertas de mercado no PostgreSQL e as relações entre elas.',
     },
     {
       nome: 'João Pedro Mendes Fernandes',
-      funcao: 'Backend, Integração do Frontend com Backend',
-      iniciais: 'JP',
+      area: 'Backend, Integração do Frontend com Backend',
+      descricao:
+        'Desenvolveu a API em Spring Boot, a autenticação por token e a integração das telas com o servidor.',
     },
   ];
 }

@@ -14,7 +14,7 @@
 
   .input-content {
     display: flex;
-    border-radius: 8px;
+    border-radius: 4px;
     width: 100%;
     overflow: hidden;
     border: 1px solid $border-input;
@@ -29,7 +29,7 @@
       justify-content: center;
       padding: clamp(8px, 1.3vh, 12px);
       background-color: $primary-color;
-      border-radius: 0 6px 6px 0;
+      border-radius: 0 4px 4px 0;
 
       .input-icon {
         width: 20px;

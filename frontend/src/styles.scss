@@ -1,6 +1,23 @@
 @use 'ngx-toastr/toastr';
 
+@font-face {
+  font-family: 'Monocraft';
+  src: url('/fonts/Monocraft.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Monocraft';
+  src: url('/fonts/Monocraft-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
+  --font-main: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --primary-color: #699934;
   --primary-hover: #588329;
   --primary-soft: #eef5e6;
@@ -43,7 +60,7 @@ html.dark-theme {
 }
 
 * {
-  font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-main);
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -63,4 +80,101 @@ button, input, select, textarea {
 
 a {
   color: inherit;
+}
+
+.toast-container .ngx-toastr {
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------
+   Estilo "Mojanglês": fonte Monocraft (SIL OFL 1.1) e estética pixelada
+   ------------------------------------------------------------------ */
+html.theme-mojangles {
+  --font-main: "Monocraft", "Courier New", monospace;
+  font-size: 14px;
+
+  body,
+  * {
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeSpeed;
+    letter-spacing: 0;
+  }
+
+  img {
+    image-rendering: pixelated;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 0s !important;
+  }
+
+  /* Superfícies com borda dura e sombra sem desfoque */
+  .card,
+  .alert-item,
+  .member-card,
+  .topbar,
+  .app-footer,
+  .nav-links.open,
+  .toast-container .ngx-toastr {
+    border-width: 2px !important;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28) !important;
+    background-image: none !important;
+  }
+
+  .topbar,
+  .app-footer {
+    box-shadow: none !important;
+  }
+
+  /* Botões e campos com bisel estilo bloco */
+  button:not(.menu-toggle):not(.forgot-password):not(.btn-text):not(.btn-link) {
+    border-width: 2px !important;
+    border-style: solid;
+    box-shadow:
+      inset -3px -3px 0 rgba(0, 0, 0, 0.28),
+      inset 3px 3px 0 rgba(255, 255, 255, 0.18) !important;
+    font-weight: 700;
+  }
+
+  button:not(:disabled):active {
+    box-shadow:
+      inset 3px 3px 0 rgba(0, 0, 0, 0.28),
+      inset -3px -3px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .btn-primary {
+    border-color: rgba(0, 0, 0, 0.55) !important;
+  }
+
+  input,
+  select,
+  .input-content {
+    border-width: 2px !important;
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.2);
+  }
+
+  input[type='range'] {
+    box-shadow: none;
+    border-width: 0 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+  }
+
+  /* A fonte monoespaçada é mais larga: reduz o texto corrido */
+  .subtitle,
+  .card-note,
+  td,
+  th,
+  p,
+  li {
+    font-size: 0.92em;
+  }
 }
