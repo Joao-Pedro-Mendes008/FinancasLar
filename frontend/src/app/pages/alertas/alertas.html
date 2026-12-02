@@ -149,111 +149,116 @@
             </div>
 
             @if (serie.pontos.length > 0) {
-              <div class="chart-stage">
-                <svg
-                  viewBox="0 0 680 172"
-                  class="detail-svg"
-                  role="img"
-                  [attr.aria-label]="'Histórico de 30 dias de ' + serie.cotacao.ticker"
-                  (mousemove)="onGraficoMouseMove($event)"
-                  (mouseleave)="onGraficoMouseLeave()"
-                >
+              <div class="chart-layout">
+                <div class="chart-yaxis tabular-nums" aria-hidden="true">
                   @for (tick of serie.ticksY; track tick.y) {
-                    <line x1="56" [attr.y1]="tick.y" x2="666" [attr.y2]="tick.y" class="grid-line" />
-                    <text x="50" [attr.y]="tick.y + 3" text-anchor="end" class="axis-text tabular-nums">
+                    <span class="yaxis-tick" [style.top.%]="tick.yPct">
                       {{ tick.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}
-                    </text>
-                  }
-
-                  @for (tick of serie.ticksX; track tick.x) {
-                    <text
-                      [attr.x]="tick.x"
-                      y="164"
-                      [attr.text-anchor]="tick.anchor"
-                      class="axis-text tabular-nums"
-                    >
-                      {{ tick.data | date: 'dd/MM' }}
-                    </text>
-                  }
-
-                  @if (serie.alvoY !== null) {
-                    <line
-                      x1="56"
-                      [attr.y1]="serie.alvoY"
-                      x2="666"
-                      [attr.y2]="serie.alvoY"
-                      class="target-line"
-                    />
-                    <text
-                      x="664"
-                      [attr.y]="serie.alvoY - 4"
-                      text-anchor="end"
-                      class="target-label tabular-nums"
-                    >
-                      Alvo: {{ serie.alvoPreco | currency: 'BRL' : 'symbol' : '1.2-2' }}
-                    </text>
-                  }
-
-                  <path
-                    [attr.d]="serie.areaPath"
-                    class="chart-area"
-                    [class.area-down]="!serie.positivo"
-                  />
-                  <path
-                    [attr.d]="serie.linePath"
-                    class="chart-line"
-                    [class.line-down]="!serie.positivo"
-                  />
-
-                  @if (pontoHover(); as hover) {
-                    <line
-                      [attr.x1]="hover.x"
-                      y1="14"
-                      [attr.x2]="hover.x"
-                      y2="146"
-                      class="hover-crosshair"
-                    />
-                    <circle
-                      [attr.cx]="hover.x"
-                      [attr.cy]="hover.y"
-                      r="4.5"
-                      class="hover-dot"
-                      [class.dot-down]="!serie.positivo"
-                    />
-                  } @else {
-                    <circle
-                      [attr.cx]="serie.pontos[serie.pontos.length - 1].x"
-                      [attr.cy]="serie.pontos[serie.pontos.length - 1].y"
-                      r="3.5"
-                      class="chart-dot"
-                      [class.dot-down]="!serie.positivo"
-                    />
-                  }
-                </svg>
-
-                @if (pontoHover(); as hover) {
-                  <div
-                    class="chart-tooltip tabular-nums"
-                    [class.align-left]="hover.alinhamento === 'left'"
-                    [class.align-right]="hover.alinhamento === 'right'"
-                    [style.left.%]="hover.leftPct"
-                    [style.top.%]="hover.topPct"
-                  >
-                    <span class="tt-date">{{ hover.data | date: 'dd/MM/yyyy' }}</span>
-                    <strong class="tt-price">{{
-                      hover.preco | currency: 'BRL' : 'symbol' : '1.2-2'
-                    }}</strong>
-                    <span
-                      class="tt-var"
-                      [class.positive]="hover.variacaoDesdeInicio >= 0"
-                      [class.negative]="hover.variacaoDesdeInicio < 0"
-                    >
-                      {{ hover.variacaoDesdeInicio >= 0 ? '+' : '' }}{{
-                        hover.variacaoDesdeInicio | number: '1.2-2'
-                      }}% no período
                     </span>
+                  }
+                </div>
+
+                <div class="chart-plot-col">
+                  <div class="chart-stage">
+                    <svg
+                      viewBox="0 0 1000 200"
+                      preserveAspectRatio="none"
+                      class="detail-svg"
+                      role="img"
+                      [attr.aria-label]="'Histórico de 30 dias de ' + serie.cotacao.ticker"
+                      (mousemove)="onGraficoMouseMove($event)"
+                      (mouseleave)="onGraficoMouseLeave()"
+                      (touchstart)="onGraficoTouchMove($event)"
+                      (touchmove)="onGraficoTouchMove($event)"
+                      (touchend)="onGraficoMouseLeave()"
+                    >
+                      @for (tick of serie.ticksY; track tick.y) {
+                        <line x1="0" [attr.y1]="tick.y" x2="1000" [attr.y2]="tick.y" class="grid-line" />
+                      }
+
+                      @if (serie.alvoY !== null) {
+                        <line
+                          x1="0"
+                          [attr.y1]="serie.alvoY"
+                          x2="1000"
+                          [attr.y2]="serie.alvoY"
+                          class="target-line"
+                        />
+                      }
+
+                      <path
+                        [attr.d]="serie.areaPath"
+                        class="chart-area"
+                        [class.area-down]="!serie.positivo"
+                      />
+                      <path
+                        [attr.d]="serie.linePath"
+                        class="chart-line"
+                        [class.line-down]="!serie.positivo"
+                      />
+
+                      @if (pontoHover(); as hover) {
+                        <line
+                          [attr.x1]="hover.x"
+                          y1="16"
+                          [attr.x2]="hover.x"
+                          y2="184"
+                          class="hover-crosshair"
+                        />
+                      }
+                    </svg>
+
+                    @if (serie.alvoPct !== null) {
+                      <span class="target-badge tabular-nums" [style.top.%]="serie.alvoPct">
+                        Alvo: {{ serie.alvoPreco | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                      </span>
+                    }
+
+                    @if (pontoHover(); as hover) {
+                      <span
+                        class="chart-point-dot is-hover"
+                        [class.dot-down]="!serie.positivo"
+                        [style.left.%]="hover.leftPct"
+                        [style.top.%]="hover.topPct"
+                      ></span>
+                      <div
+                        class="chart-tooltip tabular-nums"
+                        [class.align-left]="hover.alinhamento === 'left'"
+                        [class.align-right]="hover.alinhamento === 'right'"
+                        [class.below]="hover.abaixo"
+                        [style.left.%]="hover.leftPct"
+                        [style.top.%]="hover.topPct"
+                      >
+                        <span class="tt-date">{{ hover.data | date: 'dd/MM/yyyy' }}</span>
+                        <strong class="tt-price">{{
+                          hover.preco | currency: 'BRL' : 'symbol' : '1.2-2'
+                        }}</strong>
+                        <span
+                          class="tt-var"
+                          [class.positive]="hover.variacaoDesdeInicio >= 0"
+                          [class.negative]="hover.variacaoDesdeInicio < 0"
+                        >
+                          {{ hover.variacaoDesdeInicio >= 0 ? '+' : '' }}{{
+                            hover.variacaoDesdeInicio | number: '1.2-2'
+                          }}% no período
+                        </span>
+                      </div>
+                    } @else {
+                      <span
+                        class="chart-point-dot"
+                        [class.dot-down]="!serie.positivo"
+                        [style.left.%]="serie.pontos[serie.pontos.length - 1].xPct"
+                        [style.top.%]="serie.pontos[serie.pontos.length - 1].yPct"
+                      ></span>
+                    }
                   </div>
-                }
+
+                  <div class="chart-xaxis tabular-nums" aria-hidden="true">
+                    @for (tick of serie.ticksX; track tick.data) {
+                      <span>{{ tick.data | date: 'dd/MM' }}</span>
+                    }
+                  </div>
+                </div>
               </div>
             } @else {
               <p class="muted-msg">Série histórica indisponível para este ativo no momento.</p>

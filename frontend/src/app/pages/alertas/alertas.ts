@@ -11,16 +11,16 @@ import { AlertaMercado, CotacaoAtivo, IntencaoAlerta } from '../../services/type
 interface PontoGrafico {
   x: number;
   y: number;
+  xPct: number;
+  yPct: number;
   data: string;
   preco: number;
 }
 
-const SVG_W = 680;
-const SVG_H = 172;
-const PAD_LEFT = 56;
-const PAD_RIGHT = 14;
-const PAD_TOP = 14;
-const PAD_BOTTOM = 26;
+const SVG_W = 1000;
+const SVG_H = 200;
+const PAD_TOP = 16;
+const PAD_BOTTOM = 16;
 
 @Component({
   selector: 'app-alertas',
@@ -66,14 +66,15 @@ export class Alertas implements OnInit {
         pontos: [] as PontoGrafico[],
         linePath: '',
         areaPath: '',
-        ticksY: [] as { y: number; valor: number }[],
-        ticksX: [] as { x: number; data: string; anchor: 'start' | 'middle' | 'end' }[],
+        ticksY: [] as { y: number; yPct: number; valor: number }[],
+        ticksX: [] as { data: string }[],
         min: 0,
         max: 0,
         media: 0,
         variacaoPeriodo: cot.variacaoPercentual ?? 0,
         positivo: (cot.variacaoPercentual ?? 0) >= 0,
         alvoY: null as number | null,
+        alvoPct: null as number | null,
         alvoPreco,
       };
     }
@@ -83,7 +84,6 @@ export class Alertas implements OnInit {
     const max = Math.max(...precos);
     const media = precos.reduce((s, v) => s + v, 0) / precos.length;
 
-    const plotW = SVG_W - PAD_LEFT - PAD_RIGHT;
     const plotH = SVG_H - PAD_TOP - PAD_BOTTOM;
     const span = max - min || Math.max(max * 0.04, 0.5);
     const minY = min - span * 0.08;
@@ -94,14 +94,14 @@ export class Alertas implements OnInit {
       Number((PAD_TOP + plotH - ((valor - minY) / rangeY) * plotH).toFixed(1));
 
     const pontos: PontoGrafico[] = hist.map((p, i) => {
-      const x =
-        hist.length === 1
-          ? PAD_LEFT + plotW / 2
-          : PAD_LEFT + (i / (hist.length - 1)) * plotW;
+      const x = hist.length === 1 ? SVG_W / 2 : (i / (hist.length - 1)) * SVG_W;
       const preco = Number(p.preco);
+      const y = mapY(preco);
       return {
         x: Number(x.toFixed(1)),
-        y: mapY(preco),
+        y,
+        xPct: Number(((x / SVG_W) * 100).toFixed(2)),
+        yPct: Number(((y / SVG_H) * 100).toFixed(2)),
         data: p.data,
         preco,
       };
@@ -113,10 +113,14 @@ export class Alertas implements OnInit {
     const baseY = PAD_TOP + plotH;
     const areaPath = `${linePath} L ${pontos[pontos.length - 1].x} ${baseY} L ${pontos[0].x} ${baseY} Z`;
 
-    const ticksY = [max, (min + max) / 2, min].map((valor) => ({
-      y: mapY(valor),
-      valor,
-    }));
+    const ticksY = [max, (min + max) / 2, min].map((valor) => {
+      const y = mapY(valor);
+      return {
+        y,
+        yPct: Number(((y / SVG_H) * 100).toFixed(2)),
+        valor,
+      };
+    });
 
     const indicesX = Array.from(
       new Set([
@@ -127,20 +131,17 @@ export class Alertas implements OnInit {
       ]),
     ).sort((a, b) => a - b);
 
-    const ticksX = indicesX.map((idx, pos) => ({
-      x: pontos[idx].x,
+    const ticksX = indicesX.map((idx) => ({
       data: pontos[idx].data,
-      anchor: (pos === 0 ? 'start' : pos === indicesX.length - 1 ? 'end' : 'middle') as
-        | 'start'
-        | 'middle'
-        | 'end',
     }));
 
     let alvoY: number | null = null;
+    let alvoPct: number | null = null;
     if (alvoPreco !== null) {
       const yCalculado = mapY(alvoPreco);
       if (yCalculado >= PAD_TOP && yCalculado <= baseY) {
         alvoY = yCalculado;
+        alvoPct = Number(((yCalculado / SVG_H) * 100).toFixed(2));
       }
     }
 
@@ -161,6 +162,7 @@ export class Alertas implements OnInit {
       variacaoPeriodo,
       positivo: ultimo >= primeiro,
       alvoY,
+      alvoPct,
       alvoPreco,
     };
   });
@@ -174,15 +176,16 @@ export class Alertas implements OnInit {
     const ponto = serie.pontos[idx];
     const base = serie.pontos[0].preco;
     const variacaoDesdeInicio = base > 0 ? ((ponto.preco - base) / base) * 100 : 0;
-    const leftPct = (ponto.x / SVG_W) * 100;
-    const topPct = (ponto.y / SVG_H) * 100;
-    const alinhamento = leftPct > 72 ? 'right' : leftPct < 24 ? 'left' : 'center';
+    const leftPct = ponto.xPct;
+    const topPct = ponto.yPct;
+    const alinhamento = leftPct < 22 ? 'left' : leftPct > 78 ? 'right' : 'center';
     return {
       ...ponto,
       variacaoDesdeInicio,
       leftPct,
       topPct,
       alinhamento,
+      abaixo: topPct < 35,
     };
   });
 
@@ -216,18 +219,27 @@ export class Alertas implements OnInit {
   }
 
   onGraficoMouseMove(event: MouseEvent): void {
+    this.atualizarHoverPorPosicao(event.currentTarget as SVGSVGElement, event.clientX);
+  }
+
+  onGraficoTouchMove(event: TouchEvent): void {
+    const touch = event.touches[0];
+    if (!touch) {
+      return;
+    }
+    this.atualizarHoverPorPosicao(event.currentTarget as SVGSVGElement, touch.clientX);
+  }
+
+  private atualizarHoverPorPosicao(svgEl: SVGSVGElement, clientX: number): void {
     const serie = this.serieGraficoDetalhado();
     if (!serie || serie.pontos.length === 0) {
       return;
     }
-    const svgEl = event.currentTarget as SVGSVGElement;
     const rect = svgEl.getBoundingClientRect();
     if (rect.width <= 0) {
       return;
     }
-    const svgX = ((event.clientX - rect.left) / rect.width) * SVG_W;
-    const plotW = SVG_W - PAD_LEFT - PAD_RIGHT;
-    const ratio = Math.max(0, Math.min(1, (svgX - PAD_LEFT) / plotW));
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const idx = Math.round(ratio * (serie.pontos.length - 1));
     if (this.pontoHoverIndex() !== idx) {
       this.pontoHoverIndex.set(idx);

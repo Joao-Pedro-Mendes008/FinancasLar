@@ -339,55 +339,114 @@ a {
   }
 }
 
+.chart-layout {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.chart-yaxis {
+  position: relative;
+  flex: 0 0 68px;
+  height: 176px;
+}
+
+.yaxis-tick {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.chart-plot-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .chart-stage {
   position: relative;
+  width: 100%;
+  height: 176px;
 }
 
 .detail-svg {
   width: 100%;
-  height: 162px;
+  height: 100%;
   display: block;
   cursor: crosshair;
   user-select: none;
+  touch-action: pan-y;
+}
+
+.chart-xaxis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.2;
 }
 
 .grid-line {
   stroke: var(--border-color);
   stroke-width: 1;
   stroke-dasharray: 3 3;
-}
-
-.axis-text {
-  fill: var(--text-muted);
-  font-size: 10px;
+  vector-effect: non-scaling-stroke;
 }
 
 .target-line {
   stroke: var(--warning-color);
   stroke-width: 1.5;
   stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
 }
 
-.target-label {
-  fill: var(--warning-color);
-  font-size: 10px;
+.target-badge {
+  position: absolute;
+  right: 4px;
+  transform: translateY(calc(-100% - 3px));
+  font-size: 10.5px;
   font-weight: 700;
-}
-
-.hover-dot {
-  fill: var(--primary-color);
-  stroke: var(--card-bg);
-  stroke-width: 2;
-
-  &.dot-down {
-    fill: var(--danger-color);
-  }
+  color: var(--warning-color);
+  background-color: var(--card-bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 .hover-crosshair {
   stroke: var(--text-muted);
   stroke-width: 1;
   stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-point-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  background-color: var(--primary-color);
+  border: 2px solid var(--card-bg);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 3;
+
+  &.is-hover {
+    width: 10px;
+    height: 10px;
+  }
+
+  &.dot-down {
+    background-color: var(--danger-color);
+  }
 }
 
 .chart-tooltip {
@@ -405,12 +464,24 @@ a {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
   white-space: nowrap;
 
+  &.below {
+    transform: translate(-50%, 12px);
+  }
+
   &.align-left {
     transform: translate(0, calc(-100% - 10px));
+
+    &.below {
+      transform: translate(0, 12px);
+    }
   }
 
   &.align-right {
     transform: translate(-100%, calc(-100% - 10px));
+
+    &.below {
+      transform: translate(-100%, 12px);
+    }
   }
 
   .tt-date {
@@ -426,6 +497,26 @@ a {
   .tt-var {
     font-size: 10.5px;
     font-weight: 600;
+  }
+}
+
+@media (max-width: 640px) {
+  .chart-layout {
+    gap: 6px;
+  }
+
+  .chart-yaxis {
+    flex: 0 0 54px;
+    height: 190px;
+  }
+
+  .yaxis-tick,
+  .chart-xaxis {
+    font-size: 10px;
+  }
+
+  .chart-stage {
+    height: 190px;
   }
 }
 
